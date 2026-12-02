@@ -234,7 +234,7 @@
             <i class="fa-solid fa-user"></i> Guest
           </span>
           <button type="button" onclick="navigateTo('login')" class="px-3.5 py-2 rounded-xl text-white/85 hover:text-white hover:bg-white/10 text-xs font-bold transition">Login</button>
-          <button type="button" onclick="navigateTo('register')" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold transition">Register</button>
+          <a href="register.html" class="px-3.5 py-2 rounded-xl bg-sky-500 hover:bg-sky-400 text-white text-xs font-bold transition">Register</a>
         </div>
 
         <!-- Hamburger (mobile / tablet) -->
@@ -251,7 +251,7 @@
           <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-link w-full text-left px-4 py-3 rounded-xl text-base font-semibold text-white/80 hover:text-white">Live Map</button><button type="button" data-nav="register" onclick="navigateTo('register')" class="nav-link w-full text-left px-4 py-3 rounded-xl text-base font-semibold text-white/80 hover:text-white">Cleaners &amp; Partners</button><button type="button" data-nav="seller-admin" onclick="navigateTo('seller-admin')" class="nav-link w-full text-left px-4 py-3 rounded-xl text-base font-semibold text-white/80 hover:text-white">Order Panel</button><button type="button" data-nav="web-admin" onclick="navigateTo('web-admin')" class="nav-link w-full text-left px-4 py-3 rounded-xl text-base font-semibold text-white/80 hover:text-white">Web Admin</button>
           <div class="grid grid-cols-2 gap-2 pt-3 mt-2 border-t border-white/10">
             <button type="button" onclick="navigateTo('login')" class="py-3 rounded-xl border border-white/20 text-white text-sm font-bold">Login</button>
-            <button type="button" onclick="navigateTo('register')" class="py-3 rounded-xl bg-sky-400 text-slate-950 text-sm font-bold">Register</button>
+            <a href="register.html" class="py-3 rounded-xl bg-sky-400 text-slate-950 text-sm font-bold text-center">Register</a>
           </div>
           <div class="text-center text-[11px] text-white/50 pt-2">Cleaner Reg Fee Rs. 250 • 20% commission</div>
         </div>
@@ -396,9 +396,9 @@
             <i class="fa-solid fa-satellite-dish"></i>
             <span id="freeCleanersCounter">0</span> Free Cleaners Live
           </div>
-          <button type="button" onclick="navigateTo('register')" class="px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white transition shadow-sm">
+          <a href="register.html" class="px-3.5 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white transition shadow-sm inline-flex items-center">
             + Register Cleaner
-          </button>
+          </a>
         </div>
       </div>
 
@@ -519,7 +519,8 @@
                 <span>Cleaner Payout (80%): <strong id="seller80Text" class="text-slate-900">Rs. 2,400</strong></span>
               </div>
               <p class="text-[11px] text-slate-600">
-                When the cleaner finishes the job and takes <strong>Cash</strong> or <strong>Card</strong> payment, <strong>20%</strong> goes as platform commission.
+                When the job is completed, <strong>20%</strong> platform commission must be transferred to
+                <strong id="platformBankHint">our bank account</strong> (shown in admin / cleaner panel).
               </p>
             </div>
 
@@ -905,7 +906,7 @@
             <i class="fa-solid fa-money-bill-wave text-brand"></i>
             Cash Payments Only (Wenama Cash Log)
           </h2>
-          <p class="text-xs text-slate-500">All orders paid by Cash, showing gross amount, 20% platform commission, and 80% cleaner share</p>
+          <p class="text-xs text-slate-500">All Cash orders — <strong>20% commission must be deposited to platform bank:</strong> <span id="adminBankLine" class="font-semibold text-brand"></span></p>
         </div>
         <span id="cashOrdersCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-light text-brand">0 Cash Orders</span>
       </div>
@@ -958,31 +959,31 @@
       <div class="sup-wrap" id="supWrap">
         <div class="sup-track">
           <!-- set 1 -->
-          <div class="sup-card"><div class="sup-logo" style="background:#0F172A"><span style="color:#38BDF8;font-weight:800;font-size:15px">.lk</span></div><div><div class="font-bold text-slate-900 text-sm">LK Domain</div><div class="text-[11px] text-slate-500">.lk domain registry</div></div></div>
+           <div class="sup-card" aria-hidden="true"><div class="sup-logo" style="background:#f7f7f7"><img src="download.webp"><span style="color:#38BDF8;font-weight:800;font-size:15px"></span></div><div><div class="font-bold text-slate-900 text-sm">LK Domain</div><div class="text-[11px] text-slate-500">.lk domain registry</div></div></div>
           <div class="sup-card"><div class="sup-logo" style="background:#181717"><i class="fa-brands fa-github text-white text-3xl"></i></div><div><div class="font-bold text-slate-900 text-sm">GitHub</div><div class="text-[11px] text-slate-500">Code hosting</div></div></div>
           <div class="sup-card"><div class="sup-logo" style="background:#EFF6FF"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#0065A9" d="M23.15 2.59 18.21.21a1.49 1.49 0 0 0-1.7.29L7.04 9.13 2.93 6.02a1 1 0 0 0-1.28.06L.33 7.28a1 1 0 0 0 0 1.48L4 12 .33 15.24a1 1 0 0 0 0 1.48l1.32 1.2a1 1 0 0 0 1.28.06l4.11-3.11 9.47 8.63a1.49 1.49 0 0 0 1.7.29l4.94-2.38A1.5 1.5 0 0 0 24 20.06V3.94a1.5 1.5 0 0 0-.85-1.35ZM18 17.45 10.83 12 18 6.55Z"/></svg></div><div><div class="font-bold text-slate-900 text-sm">VS Code</div><div class="text-[11px] text-slate-500">Code editor</div></div></div>
-          <div class="sup-card"><div class="sup-logo" style="background:linear-gradient(135deg,#2563EB,#7C3AED)"><i class="fa-solid fa-wand-magic-sparkles text-white text-xl"></i></div><div><div class="font-bold text-slate-900 text-sm">AI</div><div class="text-[11px] text-slate-500">Smart assistant</div></div></div>
-          <div class="sup-card"><div class="sup-logo" style="background:#0F172A"><i class="fa-solid fa-cube text-sky-400 text-xl"></i></div><div><div class="font-bold text-slate-900 text-sm">Mapbox</div><div class="text-[11px] text-slate-500">3D map, search &amp; routing</div></div></div>
-          <div class="sup-card"><div class="sup-logo" style="background:#199900"><i class="fa-solid fa-leaf text-white text-xl"></i></div><div><div class="font-bold text-slate-900 text-sm">Leaflet</div><div class="text-[11px] text-slate-500">2D map library</div></div></div>
-          <div class="sup-card"><div class="sup-logo" style="background:#7EBC6F"><i class="fa-solid fa-earth-asia text-white text-2xl"></i></div><div><div class="font-bold text-slate-900 text-sm">OpenStreetMap</div><div class="text-[11px] text-slate-500">Map data</div></div></div>
-          <div class="sup-card"><div class="sup-logo" style="background:#171A20"><i class="fa-solid fa-map text-white text-xl"></i></div><div><div class="font-bold text-slate-900 text-sm">CARTO</div><div class="text-[11px] text-slate-500">Backup map tiles</div></div></div>
-          <div class="sup-card"><div class="sup-logo" style="background:#3ECF8E"><i class="fa-solid fa-bolt text-white text-xl"></i></div><div><div class="font-bold text-slate-900 text-sm">Supabase</div><div class="text-[11px] text-slate-500">Live database</div></div></div>
-          <div class="sup-card"><div class="sup-logo" style="background:#0EA5E9"><i class="fa-solid fa-wind text-white text-xl"></i></div><div><div class="font-bold text-slate-900 text-sm">Tailwind CSS</div><div class="text-[11px] text-slate-500">Styling</div></div></div>
-          <div class="sup-card"><div class="sup-logo" style="background:#228AE6"><i class="fa-brands fa-font-awesome text-white text-2xl"></i></div><div><div class="font-bold text-slate-900 text-sm">Font Awesome</div><div class="text-[11px] text-slate-500">Icons</div></div></div>
-          <div class="sup-card"><div class="sup-logo" style="background:#4285F4"><i class="fa-brands fa-google text-white text-xl"></i></div><div><div class="font-bold text-slate-900 text-sm">Google Fonts</div><div class="text-[11px] text-slate-500">Inter typeface</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:linear-gradient(135deg,#f4f5f7,#f6f6f7)"><img src="download-1.webp"></div><div><div class="font-bold text-slate-900 text-sm">AI</div><div class="text-[11px] text-slate-500">Smart assistant</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#ffffff"><img src="download-2.webp"></div><div><div class="font-bold text-slate-900 text-sm">Mapbox</div><div class="text-[11px] text-slate-500">3D map, search &amp; routing</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#fffffe"><img src="download-3.webp"></div><div><div class="font-bold text-slate-900 text-sm">Leaflet</div><div class="text-[11px] text-slate-500">2D map library</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#fafafa"><img src="download-4.webp"></div><div><div class="font-bold text-slate-900 text-sm">OpenStreetMap</div><div class="text-[11px] text-slate-500">Map data</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#fafbfc"><img src="download-5.webp"></div><div><div class="font-bold text-slate-900 text-sm">CARTO</div><div class="text-[11px] text-slate-500">Backup map tiles</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#ffffff"><img src="download-6.webp"></div><div><div class="font-bold text-slate-900 text-sm">Supabase</div><div class="text-[11px] text-slate-500">Live database</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#fbfbfb"><img src="download-7.webp"></div><div><div class="font-bold text-slate-900 text-sm">Tailwind CSS</div><div class="text-[11px] text-slate-500">Styling</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#fafbfb"><img src="download.png"></div><div><div class="font-bold text-slate-900 text-sm">Font Awesome</div><div class="text-[11px] text-slate-500">Icons</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#feffff"><img src="download-8.webp"></div><div><div class="font-bold text-slate-900 text-sm">Google Fonts</div><div class="text-[11px] text-slate-500">Inter typeface</div></div></div>
           <!-- set 2 (duplicate for seamless loop) -->
-          <div class="sup-card" aria-hidden="true"><div class="sup-logo" style="background:#0F172A"><span style="color:#38BDF8;font-weight:800;font-size:15px">.lk</span></div><div><div class="font-bold text-slate-900 text-sm">LK Domain</div><div class="text-[11px] text-slate-500">.lk domain registry</div></div></div>
-          <div class="sup-card" aria-hidden="true"><div class="sup-logo" style="background:#181717"><i class="fa-brands fa-github text-white text-3xl"></i></div><div><div class="font-bold text-slate-900 text-sm">GitHub</div><div class="text-[11px] text-slate-500">Code hosting</div></div></div>
-          <div class="sup-card" aria-hidden="true"><div class="sup-logo" style="background:#EFF6FF"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#0065A9" d="M23.15 2.59 18.21.21a1.49 1.49 0 0 0-1.7.29L7.04 9.13 2.93 6.02a1 1 0 0 0-1.28.06L.33 7.28a1 1 0 0 0 0 1.48L4 12 .33 15.24a1 1 0 0 0 0 1.48l1.32 1.2a1 1 0 0 0 1.28.06l4.11-3.11 9.47 8.63a1.49 1.49 0 0 0 1.7.29l4.94-2.38A1.5 1.5 0 0 0 24 20.06V3.94a1.5 1.5 0 0 0-.85-1.35ZM18 17.45 10.83 12 18 6.55Z"/></svg></div><div><div class="font-bold text-slate-900 text-sm">VS Code</div><div class="text-[11px] text-slate-500">Code editor</div></div></div>
-          <div class="sup-card" aria-hidden="true"><div class="sup-logo" style="background:linear-gradient(135deg,#2563EB,#7C3AED)"><i class="fa-solid fa-wand-magic-sparkles text-white text-xl"></i></div><div><div class="font-bold text-slate-900 text-sm">AI</div><div class="text-[11px] text-slate-500">Smart assistant</div></div></div>
-          <div class="sup-card" aria-hidden="true"><div class="sup-logo" style="background:#0F172A"><i class="fa-solid fa-cube text-sky-400 text-xl"></i></div><div><div class="font-bold text-slate-900 text-sm">Mapbox</div><div class="text-[11px] text-slate-500">3D map, search &amp; routing</div></div></div>
-          <div class="sup-card" aria-hidden="true"><div class="sup-logo" style="background:#199900"><i class="fa-solid fa-leaf text-white text-xl"></i></div><div><div class="font-bold text-slate-900 text-sm">Leaflet</div><div class="text-[11px] text-slate-500">2D map library</div></div></div>
-          <div class="sup-card" aria-hidden="true"><div class="sup-logo" style="background:#7EBC6F"><i class="fa-solid fa-earth-asia text-white text-2xl"></i></div><div><div class="font-bold text-slate-900 text-sm">OpenStreetMap</div><div class="text-[11px] text-slate-500">Map data</div></div></div>
-          <div class="sup-card" aria-hidden="true"><div class="sup-logo" style="background:#171A20"><i class="fa-solid fa-map text-white text-xl"></i></div><div><div class="font-bold text-slate-900 text-sm">CARTO</div><div class="text-[11px] text-slate-500">Backup map tiles</div></div></div>
-          <div class="sup-card" aria-hidden="true"><div class="sup-logo" style="background:#3ECF8E"><i class="fa-solid fa-bolt text-white text-xl"></i></div><div><div class="font-bold text-slate-900 text-sm">Supabase</div><div class="text-[11px] text-slate-500">Live database</div></div></div>
-          <div class="sup-card" aria-hidden="true"><div class="sup-logo" style="background:#0EA5E9"><i class="fa-solid fa-wind text-white text-xl"></i></div><div><div class="font-bold text-slate-900 text-sm">Tailwind CSS</div><div class="text-[11px] text-slate-500">Styling</div></div></div>
-          <div class="sup-card" aria-hidden="true"><div class="sup-logo" style="background:#228AE6"><i class="fa-brands fa-font-awesome text-white text-2xl"></i></div><div><div class="font-bold text-slate-900 text-sm">Font Awesome</div><div class="text-[11px] text-slate-500">Icons</div></div></div>
-          <div class="sup-card" aria-hidden="true"><div class="sup-logo" style="background:#4285F4"><i class="fa-brands fa-google text-white text-xl"></i></div><div><div class="font-bold text-slate-900 text-sm">Google Fonts</div><div class="text-[11px] text-slate-500">Inter typeface</div></div></div>
+           <div class="sup-card" aria-hidden="true"><div class="sup-logo" style="background:#f7f7f7"><img src="download.webp"><span style="color:#38BDF8;font-weight:800;font-size:15px"></span></div><div><div class="font-bold text-slate-900 text-sm">LK Domain</div><div class="text-[11px] text-slate-500">.lk domain registry</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#181717"><i class="fa-brands fa-github text-white text-3xl"></i></div><div><div class="font-bold text-slate-900 text-sm">GitHub</div><div class="text-[11px] text-slate-500">Code hosting</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#EFF6FF"><svg viewBox="0 0 24 24" width="30" height="30"><path fill="#0065A9" d="M23.15 2.59 18.21.21a1.49 1.49 0 0 0-1.7.29L7.04 9.13 2.93 6.02a1 1 0 0 0-1.28.06L.33 7.28a1 1 0 0 0 0 1.48L4 12 .33 15.24a1 1 0 0 0 0 1.48l1.32 1.2a1 1 0 0 0 1.28.06l4.11-3.11 9.47 8.63a1.49 1.49 0 0 0 1.7.29l4.94-2.38A1.5 1.5 0 0 0 24 20.06V3.94a1.5 1.5 0 0 0-.85-1.35ZM18 17.45 10.83 12 18 6.55Z"/></svg></div><div><div class="font-bold text-slate-900 text-sm">VS Code</div><div class="text-[11px] text-slate-500">Code editor</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:linear-gradient(135deg,#f4f5f7,#f6f6f7)"><img src="download-1.webp"></div><div><div class="font-bold text-slate-900 text-sm">AI</div><div class="text-[11px] text-slate-500">Smart assistant</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#ffffff"><img src="download-2.webp"></div><div><div class="font-bold text-slate-900 text-sm">Mapbox</div><div class="text-[11px] text-slate-500">3D map, search &amp; routing</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#fffffe"><img src="download-3.webp"></div><div><div class="font-bold text-slate-900 text-sm">Leaflet</div><div class="text-[11px] text-slate-500">2D map library</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#fafafa"><img src="download-4.webp"></div><div><div class="font-bold text-slate-900 text-sm">OpenStreetMap</div><div class="text-[11px] text-slate-500">Map data</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#fafbfc"><img src="download-5.webp"></div><div><div class="font-bold text-slate-900 text-sm">CARTO</div><div class="text-[11px] text-slate-500">Backup map tiles</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#ffffff"><img src="download-6.webp"></div><div><div class="font-bold text-slate-900 text-sm">Supabase</div><div class="text-[11px] text-slate-500">Live database</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#fbfbfb"><img src="download-7.webp"></div><div><div class="font-bold text-slate-900 text-sm">Tailwind CSS</div><div class="text-[11px] text-slate-500">Styling</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#fafbfb"><img src="download.png"></div><div><div class="font-bold text-slate-900 text-sm">Font Awesome</div><div class="text-[11px] text-slate-500">Icons</div></div></div>
+          <div class="sup-card"><div class="sup-logo" style="background:#feffff"><img src="download-8.webp"></div><div><div class="font-bold text-slate-900 text-sm">Google Fonts</div><div class="text-[11px] text-slate-500">Inter typeface</div></div></div>
         </div>
       </div>
       </div>
@@ -1032,6 +1033,31 @@
   </script>
 
   <!-- FOOTER -->
+  
+  <!-- OUR SUPPORTED / POWERED BY -->
+  <section class="bg-white border-t border-blue-100 py-8">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6">
+      <div class="text-center mb-5">
+        <p class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-slate-400">Our Supported</p>
+        <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Trusted technology partners</h2>
+      </div>
+      <div class="grid grid-cols-3 gap-3 sm:gap-6 max-w-2xl mx-auto items-center">
+        <div class="flex flex-col items-center gap-2 p-4 sm:p-5 rounded-2xl border border-blue-100 bg-brand-light/40 hover:border-brand transition">
+          <img src="assets/lk-domain.webp" alt=".LK Domain" class="h-12 sm:h-14 w-auto object-contain" />
+          <span class="text-[11px] sm:text-xs font-bold text-slate-700">.LK Domain</span>
+        </div>
+        <div class="flex flex-col items-center gap-2 p-4 sm:p-5 rounded-2xl border border-blue-100 bg-brand-light/40 hover:border-brand transition">
+          <img src="assets/ai-logo.webp" alt="AI" class="h-12 sm:h-14 w-auto object-contain" />
+          <span class="text-[11px] sm:text-xs font-bold text-slate-700">AI</span>
+        </div>
+        <div class="flex flex-col items-center gap-2 p-4 sm:p-5 rounded-2xl border border-blue-100 bg-brand-light/40 hover:border-brand transition">
+          <img src="assets/mapbox-logo.webp" alt="Mapbox" class="h-12 sm:h-14 w-auto object-contain" />
+          <span class="text-[11px] sm:text-xs font-bold text-slate-700">Mapbox</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
   <footer class="bg-white border-t border-blue-100 py-6 mt-auto">
     <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
       <div class="font-bold text-slate-900">
@@ -1068,6 +1094,16 @@
 
     const PLATFORM_COMMISSION_RATE = 0.20; // 20% on every completed job
     const REGISTRATION_FEE_LKR = 250;     // Rs. 250 per cleaner registration
+
+    // ===== YOUR PLATFORM BANK ACCOUNT (edit — Rs.250 + 20% settle here) =====
+    const PLATFORM_BANK = {
+      bankName: 'Commercial Bank of Ceylon',
+      accountName: 'CleanMe LK (Pvt) Ltd',
+      accountNo: '8001234567',
+      branch: 'Colombo',
+      whatsapp: '+94 77 000 0000'
+    };
+    // =======================================================================
     const SRI_LANKA_CENTER = [7.8731, 80.7718];
     const SRI_LANKA_DEFAULT_ZOOM = 7;
 
@@ -3775,7 +3811,7 @@
       ensureValidSelections();
       renderAll();
       showAlert(
-        `Job ${order.id} completed via ${order.paymentMethod}! Cleaner is now Free on the live map.`,
+        `Job ${order.id} completed via ${order.paymentMethod}. Transfer 20% commission Rs. ${order.platformFee.toLocaleString()} to platform bank: ${platformBankOneLine()}. Cleaner is Free on the map.`,
         'success'
       );
       openTripSummary(order.id);
@@ -4114,8 +4150,16 @@
       `;
     }
 
+    function platformBankOneLine() {
+      return `${PLATFORM_BANK.bankName} • ${PLATFORM_BANK.accountName} • Acct ${PLATFORM_BANK.accountNo} (${PLATFORM_BANK.branch})`;
+    }
+
     function renderWebAdminPanel() {
       renderPoliceReview();
+      const hint = document.getElementById('platformBankHint');
+      if (hint) hint.textContent = platformBankOneLine();
+      const abl = document.getElementById('adminBankLine');
+      if (abl) abl.textContent = platformBankOneLine();
       const sumEl = document.getElementById('webAdminSummaryCards');
       const cashList = document.getElementById('webAdminCashOrdersList');
       const cashBadge = document.getElementById('cashOrdersCountBadge');
