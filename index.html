@@ -1113,16 +1113,16 @@ footer { border-top: 3px solid #f5c451 !important; }
               </select>
             </div>
 
-            <div class="flex items-center justify-between p-3 rounded-xl border border-blue-100 bg-brand-light/40">
-              <div>
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 rounded-xl border border-blue-100 bg-brand-light/40">
+              <div class="min-w-0">
                 <div class="text-sm font-bold text-slate-900">Feet Rate</div>
-                <div class="text-xs font-semibold text-slate-600 whitespace-nowrap">Rs. <span id="feetRateVal">5</span> / 1 ft &nbsp;•&nbsp; max 100,000 ft</div>
+                <div class="text-xs font-semibold text-slate-600">Rs. <span id="feetRateVal">5</span> / 1 ft &nbsp;•&nbsp; max 100,000 ft</div>
               </div>
-              <div class="flex items-center gap-2.5">
-                <button type="button" onclick="changeOrderHours(-1)" class="w-8 h-8 rounded-lg bg-white border border-blue-200 hover:border-brand text-brand font-bold flex items-center justify-center">-</button>
-                <input id="orderHoursValue" type="number" inputmode="numeric" min="1" max="100000" step="1" value="2" onchange="setOrderHours(this.value)" class="w-24 text-center font-extrabold text-base text-slate-900 bg-white border border-blue-200 rounded-lg py-1">
-                <span class="text-xs font-extrabold text-slate-700">ft</span>
-                <button type="button" onclick="changeOrderHours(1)" class="w-8 h-8 rounded-lg bg-white border border-blue-200 hover:border-brand text-brand font-bold flex items-center justify-center">+</button>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" onclick="changeOrderHours(-1)" class="w-9 h-9 rounded-lg bg-white border border-blue-200 hover:border-brand text-brand font-bold flex items-center justify-center shrink-0">-</button>
+                <input id="orderHoursValue" type="number" inputmode="numeric" min="1" max="100000" step="1" value="2" onchange="setOrderHours(this.value)" class="w-20 sm:w-24 text-center font-extrabold text-base text-slate-900 bg-white border border-blue-200 rounded-lg py-1.5">
+                <span class="text-xs font-extrabold text-slate-700 shrink-0">ft</span>
+                <button type="button" onclick="changeOrderHours(1)" class="w-9 h-9 rounded-lg bg-white border border-blue-200 hover:border-brand text-brand font-bold flex items-center justify-center shrink-0">+</button>
               </div>
             </div>
 
@@ -1279,16 +1279,16 @@ footer { border-top: 3px solid #f5c451 !important; }
                   </div>
                 </div>
 
-                <div class="flex flex-wrap items-center gap-2">
-                  <button type="button" id="liveTrackCallBtn" onclick="customerCallCleaner()" class="px-3 py-2 rounded-xl bg-white border border-blue-200 hover:border-brand text-brand text-xs font-bold inline-flex items-center gap-1.5">
+                <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+                  <button type="button" id="liveTrackCallBtn" onclick="customerCallCleaner()" class="flex-1 sm:flex-initial justify-center px-3 py-2.5 sm:py-2 rounded-xl bg-white border border-blue-200 hover:border-brand text-brand text-xs font-bold inline-flex items-center gap-1.5">
                     <i class="fa-solid fa-phone"></i> Call
                   </button>
                   
-                  <button type="button" id="liveTrackMsgBtn" onclick="sendQuickRiderMessage()" class="relative px-3 py-2 rounded-xl bg-white border border-blue-200 hover:border-brand text-slate-800 text-xs font-bold inline-flex items-center gap-1.5">
+                  <button type="button" id="liveTrackMsgBtn" onclick="sendQuickRiderMessage()" class="relative flex-1 sm:flex-initial justify-center px-3 py-2.5 sm:py-2 rounded-xl bg-white border border-blue-200 hover:border-brand text-slate-800 text-xs font-bold inline-flex items-center gap-1.5">
                     <i class="fa-solid fa-comment-dots text-brand"></i> Message
                     <span id="liveTrackMsgBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-extrabold inline-flex items-center justify-center">0</span>
                   </button>
-                  <button type="button" id="liveTrackCompleteBtn" onclick="completeCurrentTrackedOrder()" class="px-3 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-bold shadow-sm">
+                  <button type="button" id="liveTrackCompleteBtn" onclick="completeCurrentTrackedOrder()" class="w-full sm:w-auto px-3 py-2.5 sm:py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-bold shadow-sm">
                     Finish & Pay (-20%)
                   </button>
                 </div>
@@ -1502,9 +1502,9 @@ footer { border-top: 3px solid #f5c451 !important; }
         </p>
       </div>
 
-      <div class="bg-white border border-blue-200 rounded-2xl p-3 flex flex-wrap items-center gap-2 shadow-sm">
-        <label for="sellerAdminSelect" class="text-xs font-bold text-slate-700">Cleaner:</label>
-        <select id="sellerAdminSelect" onchange="switchActiveSellerAdmin(this.value)" class="rounded-xl border border-blue-200 px-3 py-1.5 text-xs font-bold text-slate-900"></select>
+      <div class="bg-white border border-blue-200 rounded-2xl p-3 flex flex-wrap items-center gap-2 shadow-sm w-full sm:w-auto">
+        <label for="sellerAdminSelect" class="text-xs font-bold text-slate-700 shrink-0">Cleaner:</label>
+        <select id="sellerAdminSelect" onchange="switchActiveSellerAdmin(this.value)" class="flex-1 sm:flex-initial min-w-0 max-w-full rounded-xl border border-blue-200 px-3 py-1.5 text-xs font-bold text-slate-900"></select>
       </div>
     </div>
 
@@ -1619,29 +1619,29 @@ footer { border-top: 3px solid #f5c451 !important; }
         <p class="text-[11px] font-extrabold uppercase tracking-[0.2em] text-slate-400">Our Supported</p>
         <h2 class="text-lg sm:text-xl font-extrabold text-slate-900 mt-1">Trusted technology partners</h2>
       </div>
-      <div class="grid grid-cols-3 gap-3 sm:gap-6 max-w-2xl mx-auto items-center">
-        <div class="flex flex-col items-center gap-2 p-4 sm:p-5 rounded-2xl border border-blue-100 bg-brand-light/40 hover:border-brand transition">
-          <img src="assets/lk-domain.webp" alt=".LK Domain" class="h-12 sm:h-14 w-auto object-contain" />
-          <span class="text-[11px] sm:text-xs font-bold text-slate-700">.LK Domain</span>
+      <div class="grid grid-cols-1 xs:grid-cols-3 sm:grid-cols-3 gap-3 sm:gap-6 max-w-2xl mx-auto items-center">
+        <div class="flex flex-col items-center gap-2 p-3 sm:p-5 rounded-2xl border border-blue-100 bg-brand-light/40 hover:border-brand transition">
+          <img src="assets/lk-domain.webp" alt=".LK Domain" class="h-10 sm:h-14 w-auto object-contain" />
+          <span class="text-[11px] sm:text-xs font-bold text-slate-700 text-center">.LK Domain</span>
         </div>
-        <div class="flex flex-col items-center gap-2 p-4 sm:p-5 rounded-2xl border border-blue-100 bg-brand-light/40 hover:border-brand transition">
-          <img src="assets/ai-logo.webp" alt="AI" class="h-12 sm:h-14 w-auto object-contain" />
-          <span class="text-[11px] sm:text-xs font-bold text-slate-700">AI</span>
+        <div class="flex flex-col items-center gap-2 p-3 sm:p-5 rounded-2xl border border-blue-100 bg-brand-light/40 hover:border-brand transition">
+          <img src="assets/ai-logo.webp" alt="AI" class="h-10 sm:h-14 w-auto object-contain" />
+          <span class="text-[11px] sm:text-xs font-bold text-slate-700 text-center">AI</span>
         </div>
-        <div class="flex flex-col items-center gap-2 p-4 sm:p-5 rounded-2xl border border-blue-100 bg-brand-light/40 hover:border-brand transition">
-          <img src="assets/mapbox-logo.webp" alt="Mapbox" class="h-12 sm:h-14 w-auto object-contain" />
-          <span class="text-[11px] sm:text-xs font-bold text-slate-700">Mapbox</span>
+        <div class="flex flex-col items-center gap-2 p-3 sm:p-5 rounded-2xl border border-blue-100 bg-brand-light/40 hover:border-brand transition">
+          <img src="assets/mapbox-logo.webp" alt="Mapbox" class="h-10 sm:h-14 w-auto object-contain" />
+          <span class="text-[11px] sm:text-xs font-bold text-slate-700 text-center">Mapbox</span>
         </div>
       </div>
     </div>
   </section>
 
-  <footer class="bg-white border-t border-blue-100 py-6 mt-auto">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-600">
+  <footer class="bg-white border-t border-blue-100 py-6 pb-20 sm:pb-6 mt-auto">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left text-xs text-slate-600">
       <div class="font-bold text-slate-900">
         Clean<span class="text-brand">Me</span> LK <span class="font-normal text-slate-500">• PickMe-Style Live Map • Rs. 250 Reg Fee • 20% Commission</span>
       </div>
-      <div class="flex flex-wrap items-center gap-4">
+      <div class="flex flex-wrap items-center justify-center sm:justify-end gap-x-4 gap-y-2">
         <button type="button" onclick="navigateTo('home')" class="hover:text-brand font-semibold">Live Map</button>
         <button type="button" onclick="navigateTo('login')" class="hover:text-brand font-semibold">Login</button>
         <button type="button" onclick="navigateTo('register')" class="hover:text-brand font-semibold">Register</button>
@@ -3905,7 +3905,7 @@ footer { border-top: 3px solid #f5c451 !important; }
 
           <div class="gta-panel p-5">
             <div class="gta-head font-bold text-lg mb-3">Achievements</div>
-            <div class="grid grid-cols-4 sm:grid-cols-8 gap-2.5">
+            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
               ${cleanerAchievements(c.id).map(a => `<div class="gta-ach ${a.on ? '' : 'off'}"><i class="fa-solid ${a.icon}"></i><div class="text-[10px] font-semibold mt-1.5 text-slate-300">${a.name}</div></div>`).join('')}
             </div>
           </div>
@@ -4667,12 +4667,14 @@ footer { border-top: 3px solid #f5c451 !important; }
               </div>
             </div>
           </div>
-          <button type="button" onclick="navigateTo('seller-admin', '${c.id}')" class="px-3 py-1.5 rounded-xl bg-white border border-blue-200 hover:border-brand text-xs font-bold text-brand whitespace-nowrap transition">
-            Cleaner Order Panel
-          </button>
-          <button type="button" onclick="openCleanerProfile('${c.id}')" class="px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white whitespace-nowrap transition">
-            <i class="fa-solid fa-id-card mr-1"></i>Profile
-          </button>
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto shrink-0">
+            <button type="button" onclick="navigateTo('seller-admin', '${c.id}')" class="flex-1 sm:flex-initial justify-center px-3 py-2 sm:py-1.5 rounded-xl bg-white border border-blue-200 hover:border-brand text-xs font-bold text-brand whitespace-nowrap transition">
+              Cleaner Order Panel
+            </button>
+            <button type="button" onclick="openCleanerProfile('${c.id}')" class="flex-1 sm:flex-initial justify-center px-3 py-2 sm:py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-xs font-bold text-white whitespace-nowrap transition">
+              <i class="fa-solid fa-id-card mr-1"></i>Profile
+            </button>
+          </div>
         `;
       }
     }
@@ -6085,6 +6087,165 @@ footer { border-top: 3px solid #f5c451 !important; }
   }, 2500);
 })();
 </script>
+
+<style id="cleanme-responsive-fixes">
+  /* ===== FULL RESPONSIVE LAYER (320px Mobile -> Tablet -> Desktop) ===== */
+  *, *::before, *::after { box-sizing: border-box; }
+  html, body {
+    max-width: 100%;
+    overflow-x: hidden;
+    -webkit-text-size-adjust: 100%;
+  }
+  img, svg, video, canvas { max-width: 100%; }
+  button, a { touch-action: manipulation; }
+
+  /* Prevent iOS Safari zoom on input focus */
+  @media (max-width: 639px) {
+    input[type="text"],
+    input[type="tel"],
+    input[type="password"],
+    input[type="number"],
+    input[type="date"],
+    select,
+    textarea {
+      font-size: 16px !important;
+    }
+    header span.font-extrabold { font-size: 24px !important; }
+    header .h-\[68px\] { height: 60px !important; }
+  }
+
+  /* Responsive Map Height across breakpoints */
+  #sriLankaLeafletMap {
+    height: 360px !important;
+  }
+  @media (min-width: 480px) {
+    #sriLankaLeafletMap { height: 420px !important; }
+  }
+  @media (min-width: 640px) {
+    #sriLankaLeafletMap { height: 500px !important; }
+  }
+  @media (min-width: 1024px) {
+    #sriLankaLeafletMap { height: 560px !important; }
+  }
+
+  /* Map Overlay & HUD Responsive Layout (no overlapping on phones) */
+  @media (max-width: 639px) {
+    .tesla-hud {
+      top: 8px !important;
+      left: 8px !important;
+      min-width: 136px !important;
+      max-width: calc(100% - 140px);
+      padding: 9px 11px !important;
+      border-radius: 14px !important;
+    }
+    .tesla-hud-eta #teslaHudEta { font-size: 30px !important; }
+    .tesla-hud-eta #teslaHudUnit { font-size: 12px !important; }
+    .tesla-hud-sub { font-size: 10.5px !important; }
+
+    .gta-hud {
+      top: 8px !important;
+    }
+    .gta-hud b {
+      font-size: 14px !important;
+      letter-spacing: .14em !important;
+    }
+    .gta-hud span {
+      font-size: 8.5px !important;
+      letter-spacing: .2em !important;
+    }
+
+    .gta-toggle {
+      bottom: 8px !important;
+      left: 8px !important;
+      font-size: 10px !important;
+      padding: 5px 10px !important;
+    }
+
+    #mapEtaFloatingBadge {
+      bottom: 42px !important;
+      left: 8px !important;
+      right: 8px !important;
+      max-width: none !important;
+      padding: 7px 10px !important;
+      font-size: 11px !important;
+    }
+
+    #p3dTurn {
+      top: 58px !important;
+      left: 8px !important;
+      padding: 8px 10px !important;
+      max-width: calc(100% - 16px);
+    }
+    #p3dTurn b { font-size: 16px !important; }
+    #p3dEta {
+      bottom: 8px !important;
+      left: 8px !important;
+      right: 8px !important;
+      padding: 9px 12px !important;
+    }
+    #p3dEta b { font-size: 19px !important; }
+
+    /* Compact supporters cards and arrows on phones */
+    .sup-card { min-width: 210px !important; padding: 12px 14px !important; }
+    .sup-arrow { width: 32px !important; height: 32px !important; }
+
+    /* GTA Profile & Police Clearance Dossier mobile polish */
+    .gta-avatar {
+      width: 112px !important;
+      height: 112px !important;
+      font-size: 48px !important;
+      margin: 0 auto;
+    }
+    .gta-name { font-size: 28px !important; }
+    .dossier-row { font-size: 11.5px !important; flex-wrap: wrap; }
+    .dossier-row span:last-child { text-align: right; word-break: break-word; }
+    .stamp { font-size: 16px !important; right: 10px !important; bottom: 10px !important; border-width: 3px !important; }
+
+    /* Modals & Overlays safe viewport height on mobile */
+    #welcomePopup > div,
+    #incomingOrderModal > div,
+    #adminPwModal > form {
+      max-height: 92dvh;
+      overflow-y: auto;
+      padding: 18px !important;
+    }
+    #tripSummarySheet {
+      max-height: 90dvh !important;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    #callOverlay {
+      padding-bottom: calc(10px + env(safe-area-inset-bottom, 0px)) !important;
+    }
+    #cmChatOverlay > div {
+      height: min(74dvh, 520px) !important;
+      border-bottom-left-radius: 0 !important;
+      border-bottom-right-radius: 0 !important;
+      padding-bottom: env(safe-area-inset-bottom, 0px);
+    }
+    #cmChatToast {
+      top: 72px !important;
+      left: 12px !important;
+      right: 12px !important;
+      max-width: none !important;
+      width: auto !important;
+    }
+    header.cm-mini > div { max-width: 145px !important; }
+  }
+
+  /* Tablet fine-tuning */
+  @media (min-width: 640px) and (max-width: 1023px) {
+    .gta-wrap { padding: 24px !important; }
+    #cmChatOverlay > div { height: min(500px, 75dvh) !important; }
+  }
+
+  /* Ensure cleaner order map scales nicely */
+  #cleanerOrderMap { height: clamp(220px, 42vw, 340px) !important; }
+  #view-home, #view-register, #view-login, #view-seller-admin, #view-profile { width: 100%; overflow-x: hidden; }
+  .sl-map-pin { max-width: 210px; overflow: hidden; text-overflow: ellipsis; }
+  @media (max-width: 479px) {
+    .sl-map-pin { font-size: 10px !important; padding: 4px 8px !important; max-width: 150px; }
+  }
+</style>
 
 </body>
 </html>
