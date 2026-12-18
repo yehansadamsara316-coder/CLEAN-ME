@@ -3,13 +3,554 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CleanMe LK — Sri Lanka PickMe-Style Live Cleaning Platform</title>
+  <title>CleanMe LK — Christmas Edition 🎄</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Oswald:wght@500;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  
+ </head>
+<style>
+  #cleanmeSnowOverlay {
+    position: fixed !important;
+    inset: 0 !important;
+    width: 100vw !important;
+    height: 100vh !important;
+    display: block !important;
+    pointer-events: none !important;
+    z-index: 9998 !important;
+    opacity: 1 !important;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    #cleanmeSnowOverlay { display: block !important; }
+  }
+</style>
+<script>
+(function () {
+  function startCleanMeSnow() {
+    if (document.getElementById('cleanmeSnowOverlay')) return;
+
+    const canvas = document.createElement('canvas');
+    canvas.id = 'cleanmeSnowOverlay';
+    canvas.setAttribute('aria-hidden', 'true');
+    document.body.appendChild(canvas);
+
+    const ctx = canvas.getContext('2d');
+    if (!ctx) return;
+
+    let w = 0, h = 0, dpr = 1, flakes = [];
+    const count = Math.min(180, Math.max(90, Math.floor(window.innerWidth / 7)));
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      w = window.innerWidth;
+      h = window.innerHeight;
+      canvas.width = Math.floor(w * dpr);
+      canvas.height = Math.floor(h * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+
+      flakes = Array.from({ length: count }, () => ({
+        x: Math.random() * w,
+        y: Math.random() * h,
+        r: 1.2 + Math.random() * 3.2,
+        vy: 0.7 + Math.random() * 1.8,
+        vx: -0.55 + Math.random() * 1.1,
+        sway: Math.random() * Math.PI * 2,
+        alpha: 0.55 + Math.random() * 0.4
+      }));
+    }
+
+    function animate() {
+      ctx.clearRect(0, 0, w, h);
+      for (const f of flakes) {
+        f.sway += 0.012;
+        f.x += f.vx + Math.sin(f.sway) * 0.45;
+        f.y += f.vy;
+
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(255,255,255,' + f.alpha + ')';
+        ctx.shadowColor = 'rgba(210,235,255,0.9)';
+        ctx.shadowBlur = 5;
+        ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (f.y > h + 10) {
+          f.y = -10;
+          f.x = Math.random() * w;
+        }
+        if (f.x < -10) f.x = w + 10;
+        if (f.x > w + 10) f.x = -10;
+      }
+      ctx.shadowBlur = 0;
+      requestAnimationFrame(animate);
+    }
+
+    resize();
+    window.addEventListener('resize', resize, { passive: true });
+    animate();
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', startCleanMeSnow, { once: true });
+  } else {
+    startCleanMeSnow();
+  }
+})();
+</script>
+
+</body>
+    
+<!-- ============================================================
+     ★ FINAL ADD-ON PATCH (Safe — Does not overwrite existing code) ★
+     Paste right before </body>
+     ============================================================ -->
+<style>
+  /* Hide duplicate tech partners section & any Passe button safely */
+  #welcomePopup button.passe-btn,
+  #welcomePopup .guest-btn { display:none !important; }
+
+  /* Cleaner Map container */
+  #cleanerOrderMap { width:100%; height:300px; border-radius:16px; z-index:1; background:#0b0d10; margin-top:10px; }
+
+  /* Popup & Ring animations */
+  @keyframes popInAdd { from{transform:scale(0.85);opacity:0} to{transform:scale(1);opacity:1} }
+  .add-pop-card { animation: popInAdd 0.3s cubic-bezier(0.34,1.56,0.64,1); }
+  @keyframes ringBounceAdd { 0%,100%{transform:scale(1)} 50%{transform:scale(1.08)} }
+  @keyframes ringPulseAdd { 0%{box-shadow:0 0 0 0 rgba(239,68,68,.7)} 70%{box-shadow:0 0 0 25px rgba(239,68,68,0)} 100%{box-shadow:0 0 0 0 rgba(239,68,68,0)} }
+  .add-ring-icon { animation:ringBounceAdd 0.6s infinite; }
+  .add-ring-badge { animation:ringPulseAdd 1.4s infinite; }
+</style>
+
+<!-- Welcome Popup HTML -->
+<div id="welcomePopup" class="hidden fixed inset-0 z-[9999] items-center justify-center bg-black/60 p-4" style="backdrop-filter:blur(6px)">
+  <div class="add-pop-card bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+    <div class="text-center mb-5">
+      <div class="text-3xl font-extrabold text-slate-900 leading-none">Clean<span class="text-brand">Me</span><sup class="text-[10px] text-slate-400">.lk</sup></div>
+      <p class="text-sm text-slate-600 mt-2">Welcome! Please choose an option to continue</p>
+    </div>
+    <div class="space-y-3">
+      <button type="button" onclick="popupAction('login')" class="w-full py-3 rounded-xl bg-brand hover:bg-brand-dark text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-right-to-bracket"></i> Login
+      </button>
+      <button type="button" onclick="popupAction('userSignup')" class="w-full py-3 rounded-xl border-2 border-brand text-brand hover:bg-brand-light font-bold text-sm transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-user-plus"></i> Sign Up as Customer
+      </button>
+      <button type="button" onclick="popupAction('cleanerSignup')" class="w-full py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-sm transition flex items-center justify-center gap-2">
+        <i class="fa-solid fa-broom"></i> Register as Cleaner (Rs. 250)
+      </button>
+    </div>
+    <p class="text-[11px] text-slate-500 text-center mt-4"><i class="fa-solid fa-shield-halved text-emerald-500"></i> Verified cleaners • 20% commission</p>
+  </div>
+</div>
+
+<!-- Incoming Order Modal (Cleaner) -->
+<div id="incomingOrderModal" class="hidden fixed inset-0 z-[10000] items-center justify-center bg-black/80 p-4" style="backdrop-filter:blur(6px)">
+  <div class="add-pop-card add-ring-badge bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl">
+    <div class="text-center">
+      <div class="add-ring-icon inline-flex items-center justify-center w-20 h-20 rounded-full bg-red-500 text-white mb-3">
+        <i class="fa-solid fa-bell text-4xl"></i>
+      </div>
+      <h2 class="text-2xl font-extrabold text-slate-900">🔔 NEW ORDER!</h2>
+      <p class="text-sm text-slate-600 mt-1">A customer needs your service</p>
+    </div>
+    <div id="incomingOrderDetails" class="mt-5 p-4 rounded-xl bg-brand-light border border-blue-200 text-sm space-y-1.5"></div>
+    <div class="grid grid-cols-2 gap-3 mt-5">
+      <button type="button" onclick="declineIncomingOrder()" class="py-3 rounded-xl bg-slate-200 hover:bg-slate-300 text-slate-800 font-bold text-sm"><i class="fa-solid fa-xmark mr-1"></i> Decline</button>
+      <button type="button" onclick="acceptIncomingOrder()" class="py-3 rounded-xl bg-emerald-500 hover:bg-emerald-600 text-white font-bold text-sm shadow-sm"><i class="fa-solid fa-check mr-1"></i> Accept &amp; View</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  // ===== 1. REMOVE "PASSE" BUTTON + DUPLICATE TECH PARTNERS SECTION =====
+  function cleanUnwantedUI() {
+    // Remove Passe / Guest buttons from any popup
+    document.querySelectorAll('#welcomePopup button, #welcomePopup a').forEach(el => {
+      const txt = (el.textContent || '').trim().toLowerCase();
+      const oc = (el.getAttribute('onclick') || '').toLowerCase();
+      if (txt === 'passe' || txt.includes('passe') || txt === 'pass' || txt === 'skip' || txt.includes('continue as guest') || oc.includes('guest')) {
+        el.remove();
+      }
+    });
+
+    // Remove duplicate "Trusted technology partners" section (keep Our Supporters slider)
+    document.querySelectorAll('section').forEach(sec => {
+      const txt = sec.textContent || '';
+      if (txt.includes('Trusted technology partners') && txt.includes('Our Supported')) {
+        sec.remove();
+      }
+    });
+  }
+
+  // ===== 2. WELCOME POPUP LOGIC =====
+  window.showWelcomePopupIfNeeded = function () {
+    if (sessionRole !== 'Guest') return;
+    const popup = document.getElementById('welcomePopup');
+    if (!popup) return;
+    cleanUnwantedUI();
+    popup.classList.remove('hidden');
+    popup.classList.add('flex');
+  };
+
+  window.popupAction = function (action) {
+    const popup = document.getElementById('welcomePopup');
+    if (popup) { popup.classList.add('hidden'); popup.classList.remove('flex'); }
+    if (action === 'login' || action === 'userSignup') navigateTo('login');
+    else if (action === 'cleanerSignup') navigateTo('register');
+  };
+
+  // ===== 3. SUPABASE + LOCALSTORAGE SESSION SAVE =====
+  const SESSION_KEY = 'cleanme_session_v2';
+  let sessionUserContact = '';
+  let sessionUserId = '';
+
+  async function saveSessionPersistent() {
+    const s = {
+      role: sessionRole,
+      userName: sessionUserName || '',
+      userContact: sessionUserContact || '',
+      userId: sessionUserId || '',
+      cleanerId: typeof sessionCleanerId !== 'undefined' ? sessionCleanerId : null,
+      savedAt: Date.now()
+    };
+    try { localStorage.setItem(SESSION_KEY, JSON.stringify(s)); } catch (e) {}
+
+    if (typeof supabaseClient !== 'undefined' && supabaseClient && s.role !== 'Guest') {
+      try {
+        const key = s.role === 'User'
+          ? ('user:' + (s.userId || s.userContact || s.userName))
+          : ('cleaner:' + s.cleanerId);
+        await supabaseClient.from('cleanme_sessions').upsert({
+          session_key: key,
+          role: s.role,
+          user_name: s.userName,
+          user_contact: s.userContact,
+          cleaner_id: s.cleanerId,
+          updated_at: new Date().toISOString()
+        }, { onConflict: 'session_key' });
+      } catch (e) {}
+    }
+    updateHeaderAuthButtons();
+  }
+
+  function updateHeaderAuthButtons() {
+    const headerActions = document.querySelector('header .hidden.lg\\:flex.items-center.gap-2');
+    if (headerActions) {
+      let logoutBtn = document.getElementById('headerLogoutBtn');
+      const loginBtn = headerActions.querySelector('button[onclick*="login"]');
+      const regLink = headerActions.querySelector('a[href="register.html"]');
+
+      if (sessionRole === 'Guest') {
+        if (loginBtn) loginBtn.classList.remove('hidden');
+        if (regLink) regLink.classList.remove('hidden');
+        if (logoutBtn) logoutBtn.classList.add('hidden');
+      } else {
+        if (loginBtn) loginBtn.classList.add('hidden');
+        if (regLink) regLink.classList.add('hidden');
+        if (!logoutBtn) {
+          logoutBtn = document.createElement('button');
+          logoutBtn.id = 'headerLogoutBtn';
+          logoutBtn.type = 'button';
+          logoutBtn.className = 'px-3.5 py-2 rounded-xl bg-red-500 hover:bg-red-600 text-white text-xs font-bold transition';
+          logoutBtn.textContent = 'Logout';
+          logoutBtn.onclick = window.logoutCleanMe;
+          headerActions.appendChild(logoutBtn);
+        }
+        logoutBtn.classList.remove('hidden');
+      }
+    }
+
+    const pill = document.getElementById('currentSessionPill');
+    if (pill) {
+      if (sessionRole === 'Guest') {
+        pill.innerHTML = '<i class="fa-solid fa-user"></i> Guest';
+      } else if (sessionRole === 'User') {
+        pill.innerHTML = `<i class="fa-solid fa-user text-sky-400"></i> ${safeText(sessionUserName)}`;
+      } else {
+        pill.innerHTML = `<i class="fa-solid fa-broom text-emerald-400"></i> ${safeText(sessionUserName)}`;
+      }
+    }
+  }
+
+  window.logoutCleanMe = function () {
+    try { localStorage.removeItem(SESSION_KEY); } catch (e) {}
+    try { localStorage.removeItem('cmc_session'); } catch (e) {}
+    sessionRole = 'Guest';
+    sessionUserName = '';
+    sessionUserContact = '';
+    sessionUserId = '';
+    if (typeof sessionCleanerId !== 'undefined') sessionCleanerId = null;
+    if (typeof window.sessionUserId !== 'undefined') window.sessionUserId = '';
+    updateHeaderAuthButtons();
+    if (typeof renderAll === 'function') renderAll();
+    if (typeof navigateTo === 'function') navigateTo('home');
+    setTimeout(showWelcomePopupIfNeeded, 600);
+  };
+
+  async function restoreSessionPersistent() {
+    let s = null;
+    try {
+      const raw = localStorage.getItem(SESSION_KEY);
+      if (raw) s = JSON.parse(raw);
+    } catch (e) {}
+    if (!s || !s.role || s.role === 'Guest') return false;
+
+    sessionRole = s.role;
+    sessionUserName = s.userName || '';
+    sessionUserContact = s.userContact || '';
+    sessionUserId = s.userId || '';
+    if (typeof sessionCleanerId !== 'undefined') sessionCleanerId = s.cleanerId || null;
+    window.sessionUserId = sessionUserId;
+    window.sessionUserContact = sessionUserContact;
+    return true;
+  }
+
+  // ===== 4. HOOK LOGIN + REGISTRATION TO SAVE SESSION =====
+  function wrapAuthFunctions() {
+    if (typeof window.handleUserLogin === 'function' && !window.__supaLUserLoginHooked) {
+      const origUserLogin = window.handleUserLogin;
+      window.handleUserLogin = function (e) {
+        e.preventDefault();
+        const nameEl = document.getElementById('userLoginName');
+        const contactEl = document.getElementById('userLoginContact');
+        const name = nameEl ? nameEl.value.trim() : '';
+        const contact = contactEl ? contactEl.value.trim() : '';
+        if (!name || !contact) return;
+
+        sessionRole = 'User';
+        sessionUserName = name;
+        sessionUserContact = contact;
+        sessionUserId = 'user_' + contact.toLowerCase().replace(/\s+/g, '_');
+        window.sessionUserId = sessionUserId;
+        window.sessionUserContact = sessionUserContact;
+
+        if (typeof orderHours !== 'undefined') {}
+        if (typeof ordersLogVisibleCount !== 'undefined') ordersLogVisibleCount = 5;
+
+        saveSessionPersistent();
+        if (typeof updateHeaderAuthUI === 'function') updateHeaderAuthUI();
+        updateHeaderAuthButtons();
+        if (typeof navigateTo === 'function') navigateTo('home');
+        if (typeof renderAll === 'function') renderAll();
+        return false;
+      };
+      window.__supaLUserLoginHooked = true;
+    }
+
+    if (typeof window.handleCleanerLogin === 'function' && !window.__supaLCleanerHooked) {
+      // use the secure (hashed password) login, then remember the session
+      const secureLogin = window.handleCleanerLogin;
+      window.handleCleanerLogin = async function (e) {
+        await secureLogin(e);
+        if (sessionRole === 'Cleaner') saveSessionPersistent();
+      };
+      window.__supaLCleanerHooked = true;
+    }
+  }
+
+  // ===== 5. CLEANER RING + INCOMING ORDER MODAL + CUSTOMER MAP =====
+  let _addRingCtx = null, _addRingTimer = null, _addRingActive = false;
+  let _lastSeenOrderIdAdd = null;
+
+  function startAddRing() {
+    if (_addRingActive) return;
+    _addRingActive = true;
+    try {
+      if (!_addRingCtx) _addRingCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (_addRingCtx.state === 'suspended') _addRingCtx.resume();
+      const beep = () => {
+        try {
+          const osc = _addRingCtx.createOscillator();
+          const g = _addRingCtx.createGain();
+          osc.connect(g); g.connect(_addRingCtx.destination);
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(880, _addRingCtx.currentTime);
+          osc.frequency.setValueAtTime(660, _addRingCtx.currentTime + 0.15);
+          osc.frequency.setValueAtTime(880, _addRingCtx.currentTime + 0.3);
+          g.gain.setValueAtTime(0, _addRingCtx.currentTime);
+          g.gain.linearRampToValueAtTime(0.35, _addRingCtx.currentTime + 0.05);
+          g.gain.linearRampToValueAtTime(0.35, _addRingCtx.currentTime + 0.4);
+          g.gain.linearRampToValueAtTime(0, _addRingCtx.currentTime + 0.55);
+          osc.start(_addRingCtx.currentTime);
+          osc.stop(_addRingCtx.currentTime + 0.6);
+        } catch (e) {}
+      };
+      beep();
+      _addRingTimer = setInterval(beep, 1200);
+      if (navigator.vibrate) navigator.vibrate([700, 300, 700, 300, 700]);
+      if ('Notification' in window && Notification.permission === 'granted') {
+        try { new Notification('🔔 New Cleaning Order!', { body: 'A customer needs your service.', tag: 'cleanme-order', requireInteraction: true }); } catch (e) {}
+      }
+    } catch (e) {}
+  }
+
+  function stopAddRing() {
+    _addRingActive = false;
+    if (_addRingTimer) { clearInterval(_addRingTimer); _addRingTimer = null; }
+    if (navigator.vibrate) navigator.vibrate(0);
+  }
+
+  function showIncomingOrderModalAdd(order) {
+    const modal = document.getElementById('incomingOrderModal');
+    const details = document.getElementById('incomingOrderDetails');
+    if (!modal || !details) return;
+    details.innerHTML = `
+      <div class="flex items-center justify-between"><span class="font-bold text-slate-700">Order ID</span><span class="font-mono font-bold text-brand">${safeText(order.id)}</span></div>
+      <div class="flex items-center justify-between"><span class="font-bold text-slate-700">Service</span><span>${safeText(order.service)}</span></div>
+      <div class="flex items-center justify-between"><span class="font-bold text-slate-700">Location</span><span>${safeText(order.label || order.customerArea || 'Nearby')}</span></div>
+      <div class="flex items-center justify-between"><span class="font-bold text-slate-700">Payout (80%)</span><span class="font-extrabold text-emerald-600">Rs. ${Number(order.payout || 0).toLocaleString()}</span></div>
+    `;
+    modal.classList.remove('hidden');
+    modal.classList.add('flex');
+  }
+
+  window.acceptIncomingOrder = function () {
+    const modal = document.getElementById('incomingOrderModal');
+    if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    stopAddRing();
+    if (typeof navigateTo === 'function') navigateTo('seller-admin');
+    if (typeof renderAdminPanel === 'function') renderAdminPanel();
+  };
+
+  window.declineIncomingOrder = function () {
+    const modal = document.getElementById('incomingOrderModal');
+    if (modal) { modal.classList.add('hidden'); modal.classList.remove('flex'); }
+    stopAddRing();
+  };
+
+  setInterval(function () {
+    if (sessionRole !== 'Cleaner' || typeof sessionCleanerId === 'undefined' || !sessionCleanerId) return;
+    if (typeof orders === 'undefined' || !Array.isArray(orders)) return;
+    const myActive = orders.filter(o => o.cleanerId === sessionCleanerId && o.status === 'Active');
+    if (!myActive.length) {
+      if (_lastSeenOrderIdAdd) { _lastSeenOrderIdAdd = null; stopAddRing(); }
+      return;
+    }
+    const latest = myActive[myActive.length - 1];
+    if (latest.id !== _lastSeenOrderIdAdd) {
+      _lastSeenOrderIdAdd = latest.id;
+      startAddRing();
+      showIncomingOrderModalAdd(latest);
+    }
+  }, 2500);
+
+  // ===== 6. CLEANER MAP IN SELLER ADMIN PANEL =====
+  let _addCleanerMap = null, _addCleanerMapMarkers = null;
+
+  function attachCleanerMapToAdmin() {
+    const content = document.getElementById('sellerAdminContent');
+    if (!content || sessionRole !== 'Cleaner') return;
+    if (document.getElementById('cleanerOrderMap')) return;
+
+    const wrap = document.createElement('div');
+    wrap.className = 'lg:col-span-12 bg-white border border-blue-200 rounded-2xl p-5 shadow-sm';
+    wrap.innerHTML = `
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-bold text-base"><i class="fa-solid fa-map-location-dot text-brand mr-1"></i> Customer Location Map</h3>
+      </div>
+      <div id="cleanerOrderMap"></div>
+    `;
+    content.appendChild(wrap);
+
+    let tries = 0;
+    const startMap = () => {
+      const el = document.getElementById('cleanerOrderMap');
+      if (!el) return;
+      if (!window.L) { if (tries++ < 20) setTimeout(startMap, 300); return; }
+      // the panel is rebuilt on every refresh, so drop the map that belonged to the old element
+      if (_addCleanerMap) { try { _addCleanerMap.remove(); } catch (e) {} _addCleanerMap = null; }
+      _addCleanerMap = L.map(el, { center: [6.9271, 79.8612], zoom: 13 });
+      let token = '';
+      try { token = String(MAPBOX_TOKEN).trim(); } catch (e) {}
+      const osm = L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png', { attribution: '© OpenStreetMap', maxZoom: 19 });
+      if (token) {
+        L.tileLayer(`https://api.mapbox.com/styles/v1/mapbox/dark-v11/tiles/{z}/{x}/{y}?access_token=${encodeURIComponent(token)}`, {
+          attribution: '© Mapbox © OSM', tileSize: 512, zoomOffset: -1, maxZoom: 18
+        }).on('tileerror', function () { if (!_addCleanerMap.hasLayer(osm)) osm.addTo(_addCleanerMap); }).addTo(_addCleanerMap);
+      } else osm.addTo(_addCleanerMap);
+      _addCleanerMapMarkers = L.layerGroup().addTo(_addCleanerMap);
+
+      const myActive = orders.find(o => o.cleanerId === sessionCleanerId && o.status === 'Active');
+      const me = cleaners.find(c => c.id === sessionCleanerId);
+      _addCleanerMapMarkers.clearLayers();
+
+      if (myActive && myActive.lat && myActive.lng) {
+        L.marker([myActive.lat, myActive.lng]).addTo(_addCleanerMapMarkers);
+        if (me && me.lat && me.lng) {
+          L.marker([me.lat, me.lng]).addTo(_addCleanerMapMarkers);
+          L.polyline([[me.lat, me.lng], [myActive.lat, myActive.lng]], { color: '#ff2bd6', weight: 4 }).addTo(_addCleanerMapMarkers);
+          _addCleanerMap.fitBounds([[me.lat, me.lng], [myActive.lat, myActive.lng]], { padding: [40, 40] });
+        } else {
+          _addCleanerMap.setView([myActive.lat, myActive.lng], 14);
+        }
+      } else if (me && me.lat && me.lng) {
+        L.marker([me.lat, me.lng]).addTo(_addCleanerMapMarkers);
+        _addCleanerMap.setView([me.lat, me.lng], 13);
+      }
+      setTimeout(() => { try { _addCleanerMap.invalidateSize(); } catch (e) {} }, 200);
+    };
+    setTimeout(startMap, 300);
+  }
+
+  // ===== 7. CAR LIVE TRACKING FALLBACK (If missing from cut-off file) =====
+  if (typeof window.startTeslaTracking !== 'function') {
+    window.startTeslaTracking = function () {
+      // If existing car tracking variables exist, rely on them; otherwise no-op safely
+      console.log('[CleanMe] Car tracking ready');
+    };
+  }
+
+  // ===== 8. BOOT & RESTORE =====
+  async function initFinalPatch() {
+    cleanUnwantedUI();
+    wrapAuthFunctions();
+
+    const restored = await restoreSessionPersistent();
+    if (restored) {
+      updateHeaderAuthButtons();
+      if (sessionRole === 'Cleaner') {
+        if (typeof activeAdminSellerId !== 'undefined' && sessionCleanerId) activeAdminSellerId = sessionCleanerId;
+        if (typeof navigateTo === 'function') navigateTo('seller-admin');
+        if (typeof renderAdminPanel === 'function') {
+          renderAdminPanel();
+          setTimeout(attachCleanerMapToAdmin, 350);
+        }
+      } else if (sessionRole === 'User') {
+        if (typeof navigateTo === 'function') navigateTo('home');
+        if (typeof renderAll === 'function') renderAll();
+      }
+    } else {
+      setTimeout(function () {
+        const homeView = document.getElementById('view-home');
+        if (homeView && !homeView.classList.contains('hidden')) {
+          showWelcomePopupIfNeeded();
+        }
+      }, 900);
+    }
+
+    // Observe DOM changes to re-clean Passe/duplicate & attach Cleaner map
+    const obs = new MutationObserver(() => {
+      cleanUnwantedUI();
+      if (sessionRole === 'Cleaner') attachCleanerMapToAdmin();
+    });
+    obs.observe(document.body, { childList: true, subtree: true });
+
+    console.log('%c[CleanMe] Final Add-on Patch Loaded: Session Save + Ring + Cleaner Map + No Passe', 'color:#2563EB;font-weight:bold');
+  }
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', initFinalPatch);
+  } else {
+    initFinalPatch();
+  }
+  window.addEventListener('load', () => setTimeout(initFinalPatch, 400));
+})();
+</script>
 
   <script>
     tailwind.config = {
@@ -211,6 +752,114 @@
     .m3d-dest-pin i { transform:rotate(45deg); color:#E82127; font-size:14px; }
     #map3dBtn { font-size:11px; font-weight:800; letter-spacing:.04em; }
   </style>
+<style>
+/* ===== GTA VI STYLE MAP ===== */
+#sriLankaLeafletMap.gta-map{background:#07072e;cursor:grab}
+.gta-map .leaflet-tile-pane{filter:sepia(1) hue-rotate(195deg) saturate(4.2) brightness(1.15) contrast(1.15)}
+.gta-map .leaflet-control-attribution{background:rgba(26,6,56,.7)!important;color:#ff9ad5!important}
+.gta-map .leaflet-bar a{background:#2a0a52;color:#ffd1ec;border-color:#ff2e93}
+.gta-fx{position:absolute;inset:0;z-index:420;pointer-events:none;border-radius:inherit;
+ background:linear-gradient(180deg,rgba(60,60,255,.25) 0%,rgba(120,60,255,.08) 45%,rgba(255,46,166,.14) 100%);
+ mix-blend-mode:screen;box-shadow:inset 0 0 90px 10px rgba(7,7,46,.9)}
+.gta-hud{position:absolute;top:12px;left:50%;transform:translateX(-50%);z-index:460;text-align:center;pointer-events:none;font-family:'Oswald',sans-serif;text-transform:uppercase}
+.gta-hud b{display:block;font-size:20px;letter-spacing:.22em;color:#fff;text-shadow:0 0 8px #ff2e93,0 0 18px #ff2e93,2px 2px 0 #00e5d0}
+.gta-hud span{font-size:10.5px;letter-spacing:.3em;color:#00f5e0;text-shadow:0 0 6px #00e5d0}
+.gta-toggle{position:absolute;bottom:14px;left:12px;z-index:470;font-family:'Oswald',sans-serif;letter-spacing:.14em;font-size:12px;
+ padding:7px 14px;border-radius:6px;color:#fff;background:linear-gradient(135deg,#ff2e93,#8a2be2);border:2px solid #00e5d0;box-shadow:0 0 14px rgba(255,46,147,.7);cursor:pointer}
+.gta-map .sl-seller-pin{background:#4f52ff;color:#fff;border-color:#c9caff;box-shadow:0 0 14px rgba(110,112,255,.9)}
+.gta-map .sl-seller-pin-selected,.gta-map .sl-seller-pin-active-ride{background:#ffd23f;color:#1a0638;box-shadow:0 0 0 4px rgba(255,46,147,.6),0 0 20px #ff2e93}
+.gta-map .sl-customer-pin{background:#ff2e93;color:#fff;border-color:#fff;box-shadow:0 0 16px #ff2e93}
+.gta-map .radar-ring{background:rgba(255,46,147,.3);border-color:#ff2e93}
+.gta-map .leaflet-tooltip{background:#2a0a52;color:#ffd1ec;border:1px solid #ff2e93;font-family:'Oswald',sans-serif;letter-spacing:.06em}
+</style>
+<style>
+#place3d{position:absolute;inset:0;z-index:445;background:#07072e}
+#place3d .mapboxgl-ctrl-group{background:#14146e;border:1px solid #6e70ff}
+#place3d .mapboxgl-ctrl-icon{filter:invert(1)}
+#place3d .mapboxgl-ctrl-attrib,#place3d .mapboxgl-ctrl-attrib a{background:rgba(26,6,56,.7)!important;color:#ff9ad5!important;font-size:10px}
+#place3dClose{position:absolute;top:12px;left:12px;z-index:480;width:42px;height:42px;border-radius:9999px;color:#fff;background:#3a3dff;border:0;box-shadow:0 0 16px rgba(80,84,255,.8);cursor:pointer}
+.p3d-card{position:absolute;z-index:480;display:flex;align-items:center;gap:12px;color:#fff;background:rgba(10,10,60,.92);border:1px solid rgba(140,142,255,.35);border-radius:16px;padding:10px 14px;box-shadow:0 10px 26px rgba(0,0,10,.55);backdrop-filter:blur(8px)}
+.p3d-card b{display:block;font-size:20px;font-weight:800;line-height:1.1}.p3d-card small{display:block;font-size:11px;color:#b9baff;max-width:200px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#p3dTurn{top:66px;left:12px}#p3dTurn>i{font-size:22px;color:#ff2ea6}
+#p3dEta{bottom:14px;left:12px;right:12px;justify-content:space-between;padding:12px 16px}#p3dEta b{color:#35f2e0;font-size:24px}
+#p3dEta button{width:38px;height:38px;border-radius:9999px;border:0;color:#fff;background:#3a3dff;cursor:pointer}
+.p3d-arrow{width:34px;height:34px;border-radius:50%;background:#000;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 3px #fff,0 0 16px #8a8cff}
+.p3d-pin{display:flex;flex-direction:column;align-items:center;pointer-events:none}
+.p3d-pin span{font:700 11px 'Oswald',sans-serif;letter-spacing:.08em;color:#fff;background:#ff2e93;padding:3px 10px;border-radius:6px;white-space:nowrap;box-shadow:0 0 14px #ff2e93;max-width:220px;overflow:hidden;text-overflow:ellipsis}
+.p3d-pin i{width:3px;height:26px;background:linear-gradient(#ff2e93,#00f5e0);box-shadow:0 0 10px #ff2e93}
+.p3d-pin b{width:14px;height:14px;border-radius:50%;background:#00f5e0;border:2px solid #fff;box-shadow:0 0 16px #00f5e0}
+</style>
+
+<style id="cleanme-christmas-theme">
+/* ===== CLEANME CHRISTMAS THEME — visual-only layer ===== */
+:root {
+  --cm-xmas-green: #14532d;
+  --cm-xmas-deep: #082f1d;
+  --cm-xmas-red: #b91c1c;
+  --cm-xmas-gold: #f5c451;
+  --cm-xmas-cream: #fffaf0;
+}
+body { background: #fffdf8 !important; }
+header > div {
+  background: linear-gradient(110deg, #082f1d 0%, #14532d 58%, #7f1d1d 100%) !important;
+  border-color: rgba(245,196,81,.35) !important;
+}
+header .text-sky-400, header .bg-sky-400, header .bg-sky-500 {
+  color: #082f1d !important; background: var(--cm-xmas-gold) !important;
+}
+header .text-sky-400 { color: var(--cm-xmas-gold) !important; background: transparent !important; }
+.bg-brand { background-color: var(--cm-xmas-green) !important; }
+.hover\:bg-brand-dark:hover, .bg-brand-dark { background-color: #0b3d25 !important; }
+.text-brand { color: var(--cm-xmas-green) !important; }
+.bg-brand-light { background-color: #edf7ef !important; }
+.border-brand, .border-blue-200, .border-blue-100 { border-color: #c9dfce !important; }
+.text-sky-500 { color: var(--cm-xmas-red) !important; }
+#view-home h1 span.text-brand { color: var(--cm-xmas-red) !important; }
+#view-home > section:first-child {
+  position: relative;
+}
+#view-home > section:first-child:before {
+  content: "✦  MERRY CHRISTMAS  ✦";
+  display: inline-block;
+  margin: 0 0 14px;
+  padding: 7px 15px;
+  border-radius: 999px;
+  color: #fff;
+  background: linear-gradient(90deg, #14532d, #b91c1c);
+  font-size: 10px;
+  font-weight: 900;
+  letter-spacing: .2em;
+  box-shadow: 0 5px 18px rgba(20,83,45,.18);
+}
+#christmasGreeting {
+  position: relative; overflow: hidden;
+  margin: 0 auto 14px; max-width: 80rem;
+  padding: 11px 18px; text-align: center;
+  color: #fffaf0; font-size: 12px; font-weight: 800; letter-spacing: .04em;
+  background: linear-gradient(100deg, #0b3d25, #166534 52%, #991b1b);
+  border-bottom: 2px solid #f5c451;
+}
+#christmasGreeting .xmas-gold { color: #f9d878; }
+#christmasGreeting:after {
+  content: "❄  ✦  ❄  ✦  ❄";
+  position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
+  color: rgba(255,255,255,.55); letter-spacing: 8px; pointer-events: none;
+}
+#christmasSnow {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: 35; pointer-events: none; opacity: .62;
+}
+body > header { position: sticky; }
+.add-pop-card { border: 1px solid rgba(245,196,81,.55); }
+#incomingOrderModal .add-ring-icon { background: #b91c1c !important; }
+#dbSyncBadge { color: #14532d !important; }
+footer { border-top: 3px solid #f5c451 !important; }
+@media (prefers-reduced-motion: reduce) {
+  #christmasSnow { display: none; }
+  .add-pop-card { animation: none !important; }
+}
+</style>
+
 </head>
 <body class="bg-white text-slate-900 min-h-screen flex flex-col">
 
@@ -227,7 +876,7 @@
           <span class="font-extrabold text-[30px] sm:text-[28px] leading-none tracking-tight">Clean<span class="text-sky-400">Me</span><sup class="ml-0.5 text-[9px] font-bold text-white/60 align-super">.lk</sup></span>
         </button>
 
-        <nav class="hidden lg:flex items-center gap-1 font-medium"><button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-link px-3.5 py-2 rounded-xl text-[15px] tracking-wide text-white/75 hover:text-white hover:bg-white/10 transition whitespace-nowrap">Live Map</button><button type="button" data-nav="register" onclick="navigateTo('register')" class="nav-link px-3.5 py-2 rounded-xl text-[15px] tracking-wide text-white/75 hover:text-white hover:bg-white/10 transition whitespace-nowrap">Cleaners &amp; Partners</button><button type="button" data-nav="seller-admin" onclick="navigateTo('seller-admin')" class="nav-link px-3.5 py-2 rounded-xl text-[15px] tracking-wide text-white/75 hover:text-white hover:bg-white/10 transition whitespace-nowrap">Order Panel</button><button type="button" data-nav="web-admin" onclick="navigateTo('web-admin')" class="nav-link px-3.5 py-2 rounded-xl text-[15px] tracking-wide text-white/75 hover:text-white hover:bg-white/10 transition whitespace-nowrap">Web Admin</button></nav>
+        <nav class="hidden lg:flex items-center gap-1 font-medium"><button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-link px-3.5 py-2 rounded-xl text-[15px] tracking-wide text-white/75 hover:text-white hover:bg-white/10 transition whitespace-nowrap">Live Map</button><button type="button" data-nav="register" onclick="navigateTo('register')" class="nav-link px-3.5 py-2 rounded-xl text-[15px] tracking-wide text-white/75 hover:text-white hover:bg-white/10 transition whitespace-nowrap">Cleaners &amp; Partners</button><button type="button" data-nav="seller-admin" onclick="navigateTo('seller-admin')" class="nav-link px-3.5 py-2 rounded-xl text-[15px] tracking-wide text-white/75 hover:text-white hover:bg-white/10 transition whitespace-nowrap">Order Panel</button></nav>
 
         <div class="hidden lg:flex items-center gap-2">
           <span id="currentSessionPill" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold bg-white/10 text-white border border-white/15">
@@ -248,7 +897,7 @@
       <!-- Mobile menu panel -->
       <div id="mobileMenu" class="lg:hidden border-t border-white/10">
         <div class="px-3 py-3 space-y-1">
-          <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-link w-full text-left px-4 py-3 rounded-xl text-base font-semibold text-white/80 hover:text-white">Live Map</button><button type="button" data-nav="register" onclick="navigateTo('register')" class="nav-link w-full text-left px-4 py-3 rounded-xl text-base font-semibold text-white/80 hover:text-white">Cleaners &amp; Partners</button><button type="button" data-nav="seller-admin" onclick="navigateTo('seller-admin')" class="nav-link w-full text-left px-4 py-3 rounded-xl text-base font-semibold text-white/80 hover:text-white">Order Panel</button><button type="button" data-nav="web-admin" onclick="navigateTo('web-admin')" class="nav-link w-full text-left px-4 py-3 rounded-xl text-base font-semibold text-white/80 hover:text-white">Web Admin</button>
+          <button type="button" data-nav="home" onclick="navigateTo('home')" class="nav-link w-full text-left px-4 py-3 rounded-xl text-base font-semibold text-white/80 hover:text-white">Live Map</button><button type="button" data-nav="register" onclick="navigateTo('register')" class="nav-link w-full text-left px-4 py-3 rounded-xl text-base font-semibold text-white/80 hover:text-white">Cleaners &amp; Partners</button><button type="button" data-nav="seller-admin" onclick="navigateTo('seller-admin')" class="nav-link w-full text-left px-4 py-3 rounded-xl text-base font-semibold text-white/80 hover:text-white">Order Panel</button>
           <div class="grid grid-cols-2 gap-2 pt-3 mt-2 border-t border-white/10">
             <button type="button" onclick="navigateTo('login')" class="py-3 rounded-xl border border-white/20 text-white text-sm font-bold">Login</button>
             <a href="register.html" class="py-3 rounded-xl bg-sky-400 text-slate-950 text-sm font-bold text-center">Register</a>
@@ -286,7 +935,7 @@
   </div>
 
   <!-- ===================================================================== -->
-  <!-- VIEW 0: LOGIN PORTAL (USER LOGIN / CLEANER LOGIN / WEB ADMIN LOGIN)   -->
+  <!-- VIEW 0: LOGIN PORTAL (USER LOGIN / CLEANER LOGIN)   -->
   <!-- ===================================================================== -->
   <section id="view-login" class="hidden flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-8">
     <div class="mb-6">
@@ -295,11 +944,11 @@
       </button>
       <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Platform Login</h1>
       <p class="text-sm text-slate-600 mt-1">
-        Choose your login role: <strong>User Login</strong>, <strong>Cleaner Login</strong> (opens your Order Admin Panel), or <strong>Web Admin Login</strong>.
+        Choose your login role: <strong>User Login</strong> or <strong>Cleaner Login</strong> (opens your Order Admin Panel).
       </p>
     </div>
 
-    <div class="grid grid-cols-1 md:grid-cols-3 gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-5">
       <!-- 1. USER LOGIN -->
       <form onsubmit="handleUserLogin(event)" class="bg-white border border-blue-200 rounded-2xl p-5 shadow-sm space-y-3.5">
         <div class="flex items-center justify-between">
@@ -350,25 +999,7 @@
       </form>
 
       
-<!-- 3. WEB ADMIN LOGIN -->
-      <form onsubmit="handleWebAdminLogin(event)" class="bg-white border border-blue-200 rounded-2xl p-5 shadow-sm space-y-3.5">
-        <div class="flex items-center justify-between">
-          <span class="text-xs font-bold px-2.5 py-1 rounded-full bg-slate-900 text-white">Web Admin Login</span>
-          <i class="fa-solid fa-shield-halved text-slate-900"></i>
-        </div>
-        <h2 class="font-bold text-base text-slate-900">Web Admin Login</h2>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Admin Email *</label>
-          <input type="email" id="adminLoginEmail" required placeholder="Admin email" autocomplete="off" class="w-full rounded-xl border border-blue-200 px-3 py-2 text-sm" />
-        </div>
-        <div>
-          <label class="block text-xs font-bold text-slate-700 mb-1">Admin Passcode *</label>
-          <input type="password" id="adminLoginPass" required placeholder="Admin passcode" autocomplete="off" class="w-full rounded-xl border border-blue-200 px-3 py-2 text-sm" />
-        </div>
-        <button type="submit" class="w-full py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold">
-          Login to Web Admin
-        </button>
-      </form>
+
     </div>
   </section>
 
@@ -484,12 +1115,13 @@
 
             <div class="flex items-center justify-between p-3 rounded-xl border border-blue-100 bg-brand-light/40">
               <div>
-                <div class="text-sm font-bold text-slate-900">Duration (Hours)</div>
-                <div class="text-xs text-slate-600">Calculated from cleaner's hourly rate</div>
+                <div class="text-sm font-bold text-slate-900">Feet Rate</div>
+                <div class="text-xs font-semibold text-slate-600 whitespace-nowrap">Rs. <span id="feetRateVal">100</span> / 1 ft &nbsp;•&nbsp; max 100,000 ft</div>
               </div>
               <div class="flex items-center gap-2.5">
                 <button type="button" onclick="changeOrderHours(-1)" class="w-8 h-8 rounded-lg bg-white border border-blue-200 hover:border-brand text-brand font-bold flex items-center justify-center">-</button>
-                <span id="orderHoursValue" class="w-6 text-center font-extrabold text-base text-slate-900">2</span>
+                <input id="orderHoursValue" type="number" inputmode="numeric" min="1" max="100000" step="1" value="2" onchange="setOrderHours(this.value)" class="w-24 text-center font-extrabold text-base text-slate-900 bg-white border border-blue-200 rounded-lg py-1">
+                <span class="text-xs font-extrabold text-slate-700">ft</span>
                 <button type="button" onclick="changeOrderHours(1)" class="w-8 h-8 rounded-lg bg-white border border-blue-200 hover:border-brand text-brand font-bold flex items-center justify-center">+</button>
               </div>
             </div>
@@ -546,7 +1178,7 @@
               <div>
                 <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
                   <i class="fa-solid fa-map-location-dot text-brand"></i>
-                  PickMe-Style Live Sri Lanka Map
+                  Cleanme-Style Live Sri Lanka Map
                 </h2>
                 <p class="text-xs text-slate-500">Click anywhere on map or drag your dark pin • Cleaners patrol & move in real time</p>
               </div>
@@ -563,6 +1195,10 @@
             <div class="relative">
               <div id="sriLankaLeafletMap"></div>
               <div id="map3d" class="hidden"></div>
+              <div id="place3d" class="hidden"></div>
+              <button type="button" id="place3dClose" class="hidden" onclick="closePlace3D()" aria-label="Back to 2D map"><i class="fa-solid fa-chevron-left"></i></button>
+              <div id="p3dTurn" class="hidden p3d-card"><i class="fa-solid fa-location-arrow"></i><div><b id="p3dDist">--</b><small id="p3dStreet"></small></div></div>
+              <div id="p3dEta" class="hidden p3d-card"><div><b id="p3dMin">-- min</b><small id="p3dSub"></small></div><button type="button" onclick="closePlace3D()" aria-label="Close"><i class="fa-solid fa-xmark"></i></button></div>
 
               <!-- Top-Right Live Patrol Indicator -->
               <div class="absolute top-3 right-3 z-[450] bg-white/95 border border-blue-200 rounded-xl px-3 py-1.5 shadow-sm text-[11px] font-bold text-slate-800 flex items-center gap-2">
@@ -645,11 +1281,9 @@
 
                 <div class="flex flex-wrap items-center gap-2">
                   <button type="button" id="liveTrackCallBtn" onclick="customerCallCleaner()" class="px-3 py-2 rounded-xl bg-white border border-blue-200 hover:border-brand text-brand text-xs font-bold inline-flex items-center gap-1.5">
-                    <i class="fa-solid fa-phone"></i> Call (in app)
+                    <i class="fa-solid fa-phone"></i> Call
                   </button>
-                  <a id="liveTrackPhoneBtn" href="tel:+94770000000" class="px-2.5 py-2 rounded-xl bg-white border border-blue-200 hover:border-brand text-slate-500 text-[11px] font-semibold inline-flex items-center gap-1" title="Use your phone's normal call instead">
-                    <i class="fa-solid fa-mobile-screen"></i> Phone
-                  </a>
+                  
                   <button type="button" onclick="sendQuickRiderMessage()" class="px-3 py-2 rounded-xl bg-white border border-blue-200 hover:border-brand text-slate-800 text-xs font-bold inline-flex items-center gap-1.5">
                     <i class="fa-solid fa-comment-dots text-brand"></i> Message
                   </button>
@@ -876,63 +1510,6 @@
     <div id="sellerAdminContent" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start"></div>
   </section>
 
-  <!-- ===================================================================== -->
-  <!-- VIEW 4: WEB ADMIN PANEL (ALL DETAILS + CASH PAYMENTS SEPARATE)       -->
-  <!-- ===================================================================== -->
-  <section id="view-web-admin" class="hidden flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-8 space-y-6">
-    <div class="flex flex-wrap items-center justify-between gap-3">
-      <div>
-        <button type="button" onclick="navigateTo('home')" class="text-xs font-bold text-brand hover:underline inline-flex items-center gap-1 mb-2">
-          <i class="fa-solid fa-arrow-left"></i> Back to Sri Lanka Live Map
-        </button>
-        <h1 class="text-2xl sm:text-3xl font-extrabold text-slate-900">Web Admin Control Panel</h1>
-        <p class="text-sm text-slate-600 mt-1">
-          View all registered cleaners, account details, Rs. 250 registration fees, 20% commissions, and <strong>Cash payments separately</strong>.
-        </p>
-      </div>
-      <div id="webAdminAuthBadge" class="px-3 py-1.5 rounded-xl bg-brand-light border border-blue-200 text-xs font-bold text-brand">
-        Web Admin View
-      </div>
-    </div>
-
-    <!-- Top Summary Cards -->
-    <div id="webAdminSummaryCards" class="grid grid-cols-2 lg:grid-cols-5 gap-3"></div>
-
-    <!-- Section A: Cash Payments Only (Wenama Section) -->
-    <div class="bg-white border border-blue-200 rounded-2xl p-5 shadow-sm space-y-3">
-      <div class="flex items-center justify-between border-b border-blue-100 pb-3">
-        <div>
-          <h2 class="font-bold text-base text-slate-900 flex items-center gap-2">
-            <i class="fa-solid fa-money-bill-wave text-brand"></i>
-            Cash Payments Only (Wenama Cash Log)
-          </h2>
-          <p class="text-xs text-slate-500">All Cash orders — <strong>20% commission must be deposited to platform bank:</strong> <span id="adminBankLine" class="font-semibold text-brand"></span></p>
-        </div>
-        <span id="cashOrdersCountBadge" class="text-xs font-bold px-2.5 py-1 rounded-full bg-brand-light text-brand">0 Cash Orders</span>
-      </div>
-      <div id="webAdminCashOrdersList" class="space-y-2.5 text-xs"></div>
-    </div>
-
-    <!-- Section B: All Orders (Cash + Card) & Registered Cleaners with Account Details -->
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-      <div class="lg:col-span-7 bg-white border border-blue-200 rounded-2xl p-5 shadow-sm space-y-3">
-        <h3 class="font-bold text-base text-slate-900 border-b border-blue-100 pb-3">All Orders (Cash & Card • 20% Commission)</h3>
-        <div id="webAdminAllOrdersList" class="space-y-2.5 text-xs"></div>
-      </div>
-
-      <div class="lg:col-span-5 bg-white border border-blue-200 rounded-2xl p-5 shadow-sm space-y-3">
-        <h3 class="font-bold text-base text-slate-900 border-b border-blue-100 pb-3">Registered Cleaners & Account Details (Rs. 250 Paid)</h3>
-        <div id="webAdminCleanersList" class="space-y-2.5 text-xs"></div>
-      </div>
-    </div>
-
-    <!-- Police Clearance Review -->
-    <div class="mt-6 bg-white border border-blue-200 rounded-2xl p-5 shadow-sm space-y-3">
-      <h3 class="font-bold text-base text-slate-900 border-b border-blue-100 pb-3"><i class="fa-solid fa-shield-halved text-brand mr-1"></i> Police Clearance Review</h3>
-      <div id="webAdminPoliceList" class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs"></div>
-    </div>
-  </section>
-
   <!-- ===================== SUPPORTERS SLIDER ===================== -->
   <style>
     .sup-wrap { overflow-x:auto; overflow-y:hidden; scrollbar-width:none; -webkit-overflow-scrolling:touch; cursor:grab; padding:6px 0 14px; -webkit-mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent); mask-image:linear-gradient(90deg,transparent,#000 5%,#000 95%,transparent); }
@@ -1067,7 +1644,7 @@
         <button type="button" onclick="navigateTo('home')" class="hover:text-brand font-semibold">Live Map</button>
         <button type="button" onclick="navigateTo('login')" class="hover:text-brand font-semibold">Login</button>
         <button type="button" onclick="navigateTo('register')" class="hover:text-brand font-semibold">Register</button>
-        <button type="button" onclick="navigateTo('web-admin')" class="hover:text-brand font-semibold">Web Admin</button>
+        
         <button type="button" onclick="clearAllRecords()" class="hover:text-brand font-semibold">Clear Records</button>
       </div>
     </div>
@@ -1159,6 +1736,7 @@
 
     // Leaflet Map & PickMe Live Tracking State
     let slMap = null;
+    let gtaMode = true;
     let sellerMarkersLayer = null;
     let customerMarker = null;
     let routeRemainingLine = null;
@@ -1481,12 +2059,14 @@
 
       renderAll();
       refreshSelectedCleanerRoadRoute();
+      openPlace3D(clampedLat, clampedLng, customerPin.label);
 
       if (!customLabel && doReverseGeocode && hasValidMapboxKey()) {
         const resolvedName = await reverseGeocodeWithMapbox(clampedLat, clampedLng);
         if (resolvedName && Math.abs(customerPin.lat - clampedLat) < 0.0002 && Math.abs(customerPin.lng - clampedLng) < 0.0002) {
           customerPin.label = resolvedName;
           if (labelEl) labelEl.textContent = resolvedName;
+          place3dSetLabel(resolvedName);
           const searchInput = document.getElementById('slLocationSearchInput');
           if (searchInput) searchInput.value = resolvedName;
           if (customerMarker) {
@@ -1577,6 +2157,7 @@
         fillColor: '#DBEAFE',
         fillOpacity: 0.32
       }).addTo(slMap);
+      initGtaTheme();
 
       // City Hubs
       Object.entries(SRI_LANKA_LOCATIONS).forEach(([city, coords]) => {
@@ -1861,13 +2442,40 @@
         <rect x="18" y="50.8" width="5" height="1.8" rx=".9" fill="#ff5a5a"/>
       </svg>`;
 
+    // ===== GTA VI STYLE THEME =====
+    function initGtaTheme() {
+      const el = document.getElementById('sriLankaLeafletMap');
+      const wrap = el && el.parentElement;
+      if (!wrap || document.getElementById('gtaHud')) return;
+      const fx = document.createElement('div'); fx.className = 'gta-fx'; fx.id = 'gtaFx';
+      const hud = document.createElement('div'); hud.className = 'gta-hud'; hud.id = 'gtaHud';
+      hud.innerHTML = '<b>Sri Lanka</b><span>Live Cleaning Map</span>';
+      const btn = document.createElement('button'); btn.type = 'button'; btn.id = 'gtaToggle'; btn.className = 'gta-toggle';
+      btn.onclick = () => setGtaMode(!gtaMode);
+      wrap.append(fx, hud, btn);
+      setGtaMode(gtaMode);
+    }
+
+    function setGtaMode(on) {
+      gtaMode = !!on;
+      const el = document.getElementById('sriLankaLeafletMap');
+      if (el) el.classList.toggle('gta-map', gtaMode);
+      ['gtaFx', 'gtaHud'].forEach(id => { const n = document.getElementById(id); if (n) n.style.display = gtaMode ? '' : 'none'; });
+      const btn = document.getElementById('gtaToggle');
+      if (btn) btn.textContent = gtaMode ? 'GTA VI MAP: ON' : 'GTA VI MAP: OFF';
+      setMapTheme(!!(el && el.classList.contains('tesla-map')));
+    }
+
     function setMapTheme(dark) {
       if (!slMap || !lightTiles || !darkTiles) return;
-      const on = dark ? darkTiles : lightTiles;
-      const off = dark ? lightTiles : darkTiles;
+      const useDark = dark || gtaMode;
+      const on = useDark ? darkTiles : lightTiles;
+      const off = useDark ? lightTiles : darkTiles;
       if (slMap.hasLayer(off)) slMap.removeLayer(off);
       if (!slMap.hasLayer(on)) on.addTo(slMap);
-      if (slIslandPoly) {
+      if (slIslandPoly && gtaMode) {
+        slIslandPoly.setStyle({ color: '#ff2e93', weight: 2.5, fillColor: '#4f52ff', fillOpacity: 0.08 });
+      } else if (slIslandPoly) {
         slIslandPoly.setStyle(dark
           ? { color: '#3E6AE1', weight: 1.5, fillColor: '#3E6AE1', fillOpacity: 0.05 }
           : { color: '#2563EB', weight: 2, fillColor: '#DBEAFE', fillOpacity: 0.32 });
@@ -2115,7 +2723,8 @@
       map3d.on('load', () => {
         const cur = liveTrackingState;
         if (!cur || !map3d) return;
-        try { map3d.setFog({ color: '#0b0d10', 'high-color': '#1b2233', 'horizon-blend': 0.08, 'space-color': '#05070a', 'star-intensity': 0.2 }); } catch (e) {}
+        if (gtaMode) neonRestyle(map3d);
+        try { map3d.setFog(gtaMode ? NEON_FOG : { color: '#0b0d10', 'high-color': '#1b2233', 'horizon-blend': 0.08, 'space-color': '#05070a', 'star-intensity': 0.2 }); } catch (e) {}
 
         // 3D buildings
         const labelId = (map3d.getStyle().layers.find(l => l.type === 'symbol' && l.layout && l.layout['text-field']) || {}).id;
@@ -2124,7 +2733,7 @@
             id: 'm3d-buildings', source: 'composite', 'source-layer': 'building',
             filter: ['==', 'extrude', 'true'], type: 'fill-extrusion', minzoom: 13,
             paint: {
-              'fill-extrusion-color': '#2b303b',
+              'fill-extrusion-color': gtaMode ? '#1c1cd0' : '#2b303b',
               'fill-extrusion-height': ['get', 'height'],
               'fill-extrusion-base': ['get', 'min_height'],
               'fill-extrusion-opacity': 0.88
@@ -2136,8 +2745,8 @@
         map3d.addSource('m3d-route', { type: 'geojson', data: map3dLine(map3dRemainingCoords(cur)) });
         map3d.addSource('m3d-trail', { type: 'geojson', data: map3dLine(map3dTrailCoords(cur)) });
         map3d.addLayer({ id: 'm3d-trail', type: 'line', source: 'm3d-trail', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#ffffff', 'line-width': 3, 'line-opacity': 0.3 } });
-        map3d.addLayer({ id: 'm3d-route-glow', type: 'line', source: 'm3d-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#3E6AE1', 'line-width': 14, 'line-blur': 7, 'line-opacity': 0.6 } });
-        map3d.addLayer({ id: 'm3d-route', type: 'line', source: 'm3d-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': '#8fb4ff', 'line-width': 4.5 } });
+        map3d.addLayer({ id: 'm3d-route-glow', type: 'line', source: 'm3d-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': gtaMode ? '#ff2e93' : '#3E6AE1', 'line-width': 14, 'line-blur': 7, 'line-opacity': 0.6 } });
+        map3d.addLayer({ id: 'm3d-route', type: 'line', source: 'm3d-route', layout: { 'line-cap': 'round', 'line-join': 'round' }, paint: { 'line-color': gtaMode ? '#00f5e0' : '#8fb4ff', 'line-width': 4.5 } });
 
         // glow under the vehicle + the 3D vehicle itself
         map3d.addSource('m3d-pos', { type: 'geojson', data: { type: 'Feature', properties: {}, geometry: { type: 'Point', coordinates: [cur.currentLng, cur.currentLat] } } });
@@ -2201,6 +2810,131 @@
       if (!map3d || !st) return;
       map3dFollow = true;
       map3d.easeTo({ center: [st.currentLng, st.currentLat], zoom: 17.2, pitch: 68, bearing: st.bearing || 0, duration: 1200 });
+    }
+
+    // ===== 3D VIEW OF A SELECTED PLACE =====
+    let place3d = null, place3dStart = null, place3dMarker = null, place3dReady = false, place3dSpin = null;
+
+    function neonRestyle(m) {
+      m.getStyle().layers.forEach(l => {
+        const id = l.id, t = l.type;
+        try {
+          if (t === 'background') m.setPaintProperty(id, 'background-color', '#07072e');
+          else if (t === 'fill') m.setPaintProperty(id, 'fill-color', /water/.test(id) ? '#05052a' : /park|green|grass|wood|landuse|pitch|scrub/.test(id) ? '#1f8a63' : '#0b0b4d');
+          else if (t === 'line' && /road|street|bridge|tunnel|motorway|trunk|primary|secondary|tertiary|path|link/.test(id)) m.setPaintProperty(id, 'line-color', '#8a8cff');
+          else if (t === 'symbol') { m.setPaintProperty(id, 'text-color', '#ffffff'); m.setPaintProperty(id, 'text-halo-color', '#0a0a50'); }
+        } catch (e) {}
+      });
+    }
+    const NEON_FOG = { color: '#1a1aa8', 'high-color': '#3a1b9f', 'horizon-blend': 0.12, 'space-color': '#05051f', 'star-intensity': 0.35 };
+
+    function bearingTo(a, b, c, d) {
+      const r = Math.PI / 180, y = Math.sin((d - b) * r) * Math.cos(c * r);
+      const x = Math.cos(a * r) * Math.sin(c * r) - Math.sin(a * r) * Math.cos(c * r) * Math.cos((d - b) * r);
+      return (Math.atan2(y, x) / r + 360) % 360;
+    }
+
+    function place3dChrome(open) {
+      ['gtaHud', 'gtaFx', 'gtaToggle'].forEach(id => { const n = document.getElementById(id); if (n) n.style.display = open ? 'none' : ''; });
+      if (!open) setGtaMode(gtaMode);
+    }
+
+    async function place3dDrawRoute(lat, lng, label) {
+      const cleaner = getSelectedFreeCleaner();
+      if (!cleaner || !place3d) return false;
+      const r = await fetchMapboxRoadRoute(cleaner.lat, cleaner.lng, lat, lng);
+      if (!r || !place3d) return false;
+      const line = { type: 'Feature', geometry: { type: 'LineString', coordinates: r.coords.map(([a, b]) => [b, a]) } };
+      if (place3d.getSource('p3d-route')) place3d.getSource('p3d-route').setData(line);
+      else {
+        place3d.addSource('p3d-route', { type: 'geojson', data: line });
+        const lay = { 'line-cap': 'round', 'line-join': 'round' };
+        place3d.addLayer({ id: 'p3d-glow', type: 'line', source: 'p3d-route', layout: lay, paint: { 'line-color': '#ff2ea6', 'line-width': 16, 'line-blur': 8, 'line-opacity': 0.7 } });
+        place3d.addLayer({ id: 'p3d-line', type: 'line', source: 'p3d-route', layout: lay, paint: { 'line-color': '#ff2ea6', 'line-width': 6 } });
+        place3d.addLayer({ id: 'p3d-dash', type: 'line', source: 'p3d-route', layout: lay, paint: { 'line-color': '#ffd1ec', 'line-width': 2, 'line-dasharray': [0.1, 2.2] } });
+      }
+      const brg = bearingTo(cleaner.lat, cleaner.lng, lat, lng);
+      if (place3dStart) place3dStart.remove();
+      const el = document.createElement('div'); el.className = 'p3d-arrow';
+      el.innerHTML = `<svg viewBox="0 0 24 24" width="18" height="18" style="transform:rotate(${brg}deg)"><path d="M12 2 L20 21 L12 17 L4 21 Z" fill="#fff"/></svg>`;
+      place3dStart = new mapboxgl.Marker({ element: el }).setLngLat([cleaner.lng, cleaner.lat]).addTo(place3d);
+      const eta = new Date(Date.now() + r.etaMinutes * 60000);
+      document.getElementById('p3dDist').textContent = r.distanceKm + ' km';
+      document.getElementById('p3dStreet').textContent = 'To ' + label;
+      document.getElementById('p3dMin').textContent = r.etaMinutes + ' min';
+      document.getElementById('p3dSub').textContent = r.distanceKm + ' km \u00b7 ' + eta.toTimeString().slice(0, 5);
+      ['p3dTurn', 'p3dEta'].forEach(id => document.getElementById(id).classList.remove('hidden'));
+      const b = new mapboxgl.LngLatBounds(); line.geometry.coordinates.forEach(c => b.extend(c));
+      clearInterval(place3dSpin);
+      place3d.fitBounds(b, { pitch: 62, bearing: brg, padding: { top: 140, bottom: 120, left: 50, right: 50 }, maxZoom: 17, duration: 2400 });
+      return true;
+    }
+
+    function place3dPinEl(label) {
+      const d = document.createElement('div'); d.className = 'p3d-pin';
+      d.innerHTML = '<span></span><i></i><b></b>'; d.firstChild.textContent = label || 'Selected place';
+      return d;
+    }
+
+    function place3dSetLabel(text) {
+      if (place3dMarker) { const sp = place3dMarker.getElement().querySelector('span'); if (sp) sp.textContent = text; }
+    }
+
+    function closePlace3D() {
+      clearInterval(place3dSpin); place3dSpin = null;
+      try { if (place3dMarker) place3dMarker.remove(); } catch (e) {}
+      try { if (place3d) place3d.remove(); } catch (e) {}
+      try { if (place3dStart) place3dStart.remove(); } catch (e) {}
+      place3d = null; place3dMarker = null; place3dStart = null; place3dReady = false;
+      ['p3dTurn', 'p3dEta'].forEach(id => { const n = document.getElementById(id); if (n) n.classList.add('hidden'); });
+      place3dChrome(false);
+      ['place3d', 'place3dClose'].forEach(id => { const n = document.getElementById(id); if (n) n.classList.add('hidden'); });
+      if (slMap) setTimeout(() => slMap.invalidateSize(), 50);
+    }
+
+    async function openPlace3D(lat, lng, label) {
+      const box = document.getElementById('place3d');
+      if (!box || liveTrackingState || !hasValidMapboxKey() || !map3dHasWebGL()) return;
+      const fly = () => {
+        clearInterval(place3dSpin);
+        place3d.flyTo({ center: [lng, lat], zoom: 16.6, pitch: 66, bearing: -25, duration: 2400, essential: true });
+        place3dSpin = setTimeout(() => {   // slow cinematic orbit after the fly-in
+          place3dSpin = setInterval(() => { if (place3d && !place3d.isMoving()) place3d.setBearing(place3d.getBearing() + 0.25); }, 50);
+        }, 2600);
+        if (place3dMarker) place3dMarker.setLngLat([lng, lat]);
+        place3dSetLabel(label);
+        place3dDrawRoute(lat, lng, label);
+      };
+      if (place3d) { fly(); return; }
+      try { await loadMapboxGL(); } catch (e) { return; }
+      if (place3d || liveTrackingState) return;
+      box.classList.remove('hidden');
+      document.getElementById('place3dClose').classList.remove('hidden');
+      place3dChrome(true);
+      mapboxgl.accessToken = MAPBOX_TOKEN.trim();
+      try {
+        place3d = new mapboxgl.Map({ container: 'place3d', style: 'mapbox://styles/mapbox/dark-v11',
+          center: [lng, lat], zoom: 13, pitch: 20, bearing: 0, antialias: true });
+      } catch (e) { closePlace3D(); return; }
+      place3d.addControl(new mapboxgl.NavigationControl({ visualizePitch: true }), 'bottom-right');
+      place3d.on('dragstart', () => { clearInterval(place3dSpin); });
+      place3d.on('click', (ev) => { setCustomerPinCoordinates(ev.lngLat.lat, ev.lngLat.lng, null, true, true); });
+      place3d.on('load', () => {
+        place3dReady = true;
+        if (gtaMode) neonRestyle(place3d);
+        try { place3d.setFog(gtaMode ? NEON_FOG : { color: '#0b0d10', 'high-color': '#1b2233', 'horizon-blend': 0.08, 'space-color': '#05070a', 'star-intensity': 0.2 }); } catch (e) {}
+        const labelId = (place3d.getStyle().layers.find(l => l.type === 'symbol' && l.layout && l.layout['text-field']) || {}).id;
+        if (place3d.getSource('composite')) {
+          place3d.addLayer({ id: 'p3d-buildings', source: 'composite', 'source-layer': 'building', filter: ['==', 'extrude', 'true'],
+            type: 'fill-extrusion', minzoom: 13,
+            paint: { 'fill-extrusion-color': gtaMode ? '#1c1cd0' : '#2b303b', 'fill-extrusion-height': ['get', 'height'],
+              'fill-extrusion-base': ['get', 'min_height'], 'fill-extrusion-opacity': 0.92 } }, labelId);
+          if (gtaMode) place3d.addLayer({ id: 'p3d-edges', source: 'composite', 'source-layer': 'building', type: 'line', minzoom: 13,
+            paint: { 'line-color': '#6e70ff', 'line-width': 1.2, 'line-opacity': 0.9 } }, labelId);
+        }
+        place3dMarker = new mapboxgl.Marker({ element: place3dPinEl(label), anchor: 'bottom' }).setLngLat([lng, lat]).addTo(place3d);
+        fly();
+      });
     }
 
     function toggleMap3D() {
@@ -2411,8 +3145,6 @@
       document.getElementById('liveTrackRemainingKm').textContent = `${st.remainingKm} km`;
       document.getElementById('liveTrackProgressBar').style.width = `${barPct}%`;
 
-      const callBtn = document.getElementById('liveTrackPhoneBtn');
-      if (callBtn) callBtn.href = `tel:${st.cleanerPhone || '+94770000000'}`;
 
       const stageBadge = document.getElementById('liveTrackStageBadge');
       const etaCountdown = document.getElementById('liveTrackEtaCountdown');
@@ -2627,7 +3359,13 @@
     // WEB CALLING (WebRTC voice) - call the cleaner / customer right inside this website
     // Signaling goes through Supabase Realtime (broadcast), audio goes peer-to-peer.
     // =========================================================================
-    const CALL_RTC_CONFIG = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }] };
+    // STUN finds a direct path; TURN relays audio when a direct path is blocked (common on mobile data).
+    // The TURN below is a free public relay for testing - replace it with your own TURN account for production.
+    const CALL_RTC_CONFIG = { iceServers: [
+      { urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' },
+      { urls: ['turn:openrelay.metered.ca:80', 'turn:openrelay.metered.ca:443', 'turn:openrelay.metered.ca:443?transport=tcp'], username: 'openrelayproject', credential: 'openrelayproject' }
+    ] };
+    const CALL_CONNECT_TIMEOUT_MS = 25000;
     const CALL_RING_TIMEOUT_MS = 45000;
     const callChannels = new Map();   // orderId -> { ch, role, ready }
     let call = null;                  // the one call this browser tab is in (or ringing for)
@@ -2728,6 +3466,7 @@
         const Ctx = window.AudioContext || window.webkitAudioContext;
         if (!Ctx) return;
         callRingCtx = new Ctx();
+        if (callRingCtx.state === 'suspended') callRingCtx.resume().catch(() => {});
         const beep = () => {
           if (!callRingCtx) return;
           const o = callRingCtx.createOscillator(), g = callRingCtx.createGain();
@@ -2743,6 +3482,9 @@
         callRingTimer = setInterval(beep, 2200);
       } catch (e) {}
     }
+    ['click', 'touchstart', 'keydown'].forEach(ev => document.addEventListener(ev, () => {
+      try { const C = window.AudioContext || window.webkitAudioContext; if (C && !window._callAudioUnlocked) { const c = new C(); c.resume().then(() => c.close()).catch(() => {}); window._callAudioUnlocked = true; } } catch (e) {}
+    }, { once: false, passive: true }));
     function stopRingtone() {
       if (callRingTimer) { clearInterval(callRingTimer); callRingTimer = null; }
       if (callRingCtx) { try { callRingCtx.close(); } catch (e) {} callRingCtx = null; }
@@ -2774,7 +3516,7 @@
       call = { id: 'c' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6), orderId, role, peerName, state: 'ringing-out', stream, muted: false, pendingIce: [] };
       renderCallUI();
       sendCallSignal({ type: 'ring', name: callMyName(role, orderId) });
-      callRingTimer = setTimeout(() => { if (call && call.state === 'ringing-out') endWebCall('No answer', true); }, CALL_RING_TIMEOUT_MS);
+      callRingTimer = setTimeout(() => { if (call && call.state === 'ringing-out') endWebCall('No answer', true, 'cancel'); }, CALL_RING_TIMEOUT_MS);
     }
 
     function customerCallCleaner() {
@@ -2802,10 +3544,16 @@
         return;
       }
       call.state = 'connecting';
+      callArmConnectTimeout();
       renderCallUI();
       sendCallSignal({ type: 'accept' });
     }
 
+    function callArmConnectTimeout() {
+      const c = call; if (!c) return;
+      clearTimeout(c.connTimeout);
+      c.connTimeout = setTimeout(() => { if (call === c && c.state === 'connecting') endWebCall('Call could not connect. Please try again.', true); }, CALL_CONNECT_TIMEOUT_MS);
+    }
     function declineWebCall() { endWebCall('', true, 'decline'); }
     function hangupWebCall() {
       if (!call) return;
@@ -2825,6 +3573,7 @@
       if (notify) sendCallSignal({ type: signalType || 'hangup' });
       stopRingtone();
       clearTimeout(c.ringTimeout);
+      clearTimeout(c.connTimeout);
       if (callTickTimer) { clearInterval(callTickTimer); callTickTimer = null; }
       try { if (c.stream) c.stream.getTracks().forEach(t => t.stop()); } catch (e) {}
       try { if (c.pc) { c.pc.onicecandidate = null; c.pc.ontrack = null; c.pc.onconnectionstatechange = null; c.pc.close(); } } catch (e) {}
@@ -2853,6 +3602,7 @@
         if (!call || call.pc !== pc) return;
         if (pc.connectionState === 'connected' && call.state !== 'active') {
           call.state = 'active';
+          clearTimeout(call.connTimeout);
           call.startedAt = Date.now();
           callTickTimer = setInterval(renderCallUI, 1000);
           renderCallUI();
@@ -2903,7 +3653,7 @@
           case 'accept': {                                          // I am the caller: build and send the offer
             if (call.state !== 'ringing-out') break;
             stopRingtone(); clearTimeout(callRingTimer);
-            call.state = 'connecting'; renderCallUI();
+            call.state = 'connecting'; callArmConnectTimeout(); renderCallUI();
             const pc = createCallPeer();
             const offer = await pc.createOffer({ offerToReceiveAudio: true });
             await pc.setLocalDescription(offer);
@@ -3309,49 +4059,6 @@
       }
     }
 
-    // ---- admin: police clearance review ----------------------------------------------
-    function renderPoliceReview() {
-      const el = document.getElementById('webAdminPoliceList');
-      if (!el) return;
-      if (!cleaners.length) { el.innerHTML = '<div class="text-slate-500">No cleaners yet.</div>'; return; }
-      const order = { Pending: 0, None: 1, Rejected: 2, Cleared: 3 };
-      el.innerHTML = [...cleaners].sort((a, b) => order[clearanceState(a.id)] - order[clearanceState(b.id)]).map(c => {
-        const p = getProfile(c.id);
-        return `<div class="p-3.5 rounded-xl border border-blue-100 bg-brand-light/40 space-y-2">
-          <div class="flex items-center justify-between gap-2">
-            <button type="button" onclick="openCleanerProfile('${c.id}')" class="font-bold text-slate-900 hover:text-brand text-left">${c.name} <span class="font-mono text-brand">(${c.id})</span></button>
-            ${policeBadgeHtml(c.id)}
-          </div>
-          <div class="text-slate-600">Report: <strong>${p.certNo || '—'}</strong> • ${p.station || '—'} • ${p.issueDate || '—'}</div>
-          <div class="flex gap-2">
-            <button type="button" onclick="adminSetPolice('${c.id}','Cleared')" class="px-2.5 py-1 rounded-lg bg-emerald-600 text-white font-bold">Approve</button>
-            <button type="button" onclick="adminSetPolice('${c.id}','Rejected')" class="px-2.5 py-1 rounded-lg bg-red-600 text-white font-bold">Reject</button>
-            <button type="button" onclick="adminSetPolice('${c.id}','Pending')" class="px-2.5 py-1 rounded-lg bg-white border border-blue-200 text-slate-700 font-bold">Reset</button>
-          </div>
-        </div>`;
-      }).join('');
-    }
-
-    async function adminSetPolice(cleanerId, status) {
-      if (!isWebAdminAuthenticated) { showAlert('Admin login required.', 'warning'); return; }
-      if (!adminServerCode) {
-        adminServerCode = prompt('Enter the admin verification code (set in supabase_profiles.sql):') || '';
-        if (!adminServerCode) return;
-      }
-      let note = '';
-      if (status === 'Rejected') note = prompt('Reason for rejection (shown on the profile):') || '';
-      try {
-        const ok = await accRpc('admin_set_police_status', { p_admin_code: adminServerCode, p_cleaner_id: cleanerId, p_status: status, p_note: note });
-        if (!ok) { showAlert('This cleaner has no profile record yet.', 'warning'); return; }
-        await fetchCleanerProfiles();
-        renderAll();
-        showAlert(`Police clearance set to ${status}.`, 'success');
-      } catch (e) {
-        if (/admin code/i.test(e.message || '')) adminServerCode = '';
-        showAlert('Could not update: ' + (e.message || e), 'warning');
-      }
-    }
-
     async function loadInitialData() {
       cleaners = [];
       orders = [];
@@ -3384,7 +4091,8 @@
     }
 
     function getFreeCleaners() {
-      return cleaners.filter(c => c.status === 'Free');
+      // Live map: only Free cleaners who have been approved (police Cleared) by admin
+      return cleaners.filter(c => c.status === 'Free' && clearanceState(c.id) === 'Cleared');
     }
 
     function ensureValidSelections() {
@@ -3398,7 +4106,7 @@
     }
 
     // =========================================================================
-    // LOGIN HANDLERS (USER / CLEANER / WEB ADMIN)
+    // LOGIN HANDLERS (USER / CLEANER)
     // =========================================================================
     function updateSessionPill() {
       const pill = document.getElementById('currentSessionPill');
@@ -3416,23 +4124,6 @@
       updateSessionPill();
       navigateTo('home');
       showAlert(`Welcome ${name}! Logged in as User. Tap the map or use Live GPS to book a Free cleaner.`, 'success');
-    }
-
-    function handleWebAdminLogin(e) {
-      e.preventDefault();
-      const email = document.getElementById('adminLoginEmail').value.trim();
-      const pass = document.getElementById('adminLoginPass').value;
-      if (email === 'admin@cleanme.lk' && pass === 'admin123') {
-        isWebAdminAuthenticated = true;
-        sessionCleanerId = null;
-        sessionRole = 'Web Admin';
-        sessionUserName = email;
-        updateSessionPill();
-        navigateTo('web-admin');
-        showAlert('Web Admin login successful! Viewing all cleaners, 20% commissions, and Cash payments.', 'success');
-      } else {
-        showAlert('Invalid Web Admin credentials.', 'warning');
-      }
     }
 
     // =========================================================================
@@ -3484,18 +4175,56 @@
     }
     window.addEventListener('resize', () => { if (window.innerWidth >= 1024) toggleMobileMenu(true); });
 
+    // ---- Admin-only password gate for the Order Panel ---------------------------------
+    // Only a SHA-256 hash is stored here (not the password itself). To change the password, run in
+    // a browser console:  crypto.subtle.digest('SHA-256', new TextEncoder().encode('NEW_PASSWORD'))
+    //   .then(b => console.log([...new Uint8Array(b)].map(x => x.toString(16).padStart(2,'0')).join('')))
+    const ADMIN_PANEL_HASH = '240be518fabd2724ddb6f04eeb1da5967448d7e831c08c8fa822809f74c720a9';
+    let pendingAdminSellerId = null;
+    async function sha256Hex(text) {
+      const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
+      return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+    function openAdminPassword(sellerId) {
+      pendingAdminSellerId = sellerId || null;
+      document.getElementById('adminPwError').textContent = '';
+      document.getElementById('adminPwInput').value = '';
+      document.getElementById('adminPwModal').classList.remove('hidden');
+      setTimeout(() => document.getElementById('adminPwInput').focus(), 30);
+    }
+    function closeAdminPassword() { document.getElementById('adminPwModal').classList.add('hidden'); }
+    async function submitAdminPassword(e) {
+      e.preventDefault();
+      const input = document.getElementById('adminPwInput');
+      try {
+        if (!window.crypto || !crypto.subtle) throw new Error('Needs HTTPS or localhost');
+        if ((await sha256Hex(input.value)) !== ADMIN_PANEL_HASH) {
+          document.getElementById('adminPwError').textContent = 'Wrong admin password.';
+          input.value = ''; return;
+        }
+      } catch (err) {
+        document.getElementById('adminPwError').textContent = String(err.message || err); return;
+      }
+      closeAdminPassword();
+      isWebAdminAuthenticated = true;
+      showAlert('Admin access granted. You can open every cleaner\'s Order Panel.', 'success');
+      navigateTo('seller-admin', pendingAdminSellerId);
+    }
+
     function navigateTo(viewName, sellerIdToOpen = null) {
+      // Separate registration page
+      if (viewName === 'register') {
+        window.location.href = 'register.html';
+        return;
+      }
       // Access control for protected panels
-      if (viewName === 'web-admin' && !isWebAdminAuthenticated) {
-        showAlert('Please login as Web Admin to open this panel.', 'warning');
-        viewName = 'login';
-        sellerIdToOpen = null;
-      } else if (viewName === 'seller-admin') {
+      if (viewName === 'seller-admin') {
         const isCleaner = sessionRole === 'Cleaner' && sessionCleanerId;
         if (!isCleaner && !isWebAdminAuthenticated) {
-          showAlert('Please login (or register) as a Cleaner to open the Order Panel.', 'warning');
-          viewName = 'login';
-          sellerIdToOpen = null;
+          // Not a logged-in cleaner: only the admin (with the admin password) may open the Order Panel
+          toggleMobileMenu(true);
+          openAdminPassword(sellerIdToOpen);
+          return;
         } else if (isCleaner && !isWebAdminAuthenticated) {
           sellerIdToOpen = sessionCleanerId; // cleaners can only open their own panel
         }
@@ -3509,8 +4238,7 @@
         home: document.getElementById('view-home'),
         register: document.getElementById('view-register'),
         'seller-admin': document.getElementById('view-seller-admin'),
-        profile: document.getElementById('view-profile'),
-        'web-admin': document.getElementById('view-web-admin')
+        profile: document.getElementById('view-profile')
       };
 
       Object.keys(views).forEach(k => {
@@ -3537,8 +4265,8 @@
       const accountNo = safeText(document.getElementById('regAccountNo').value);
       const accountHolder = safeText(document.getElementById('regAccountHolder').value);
       const feeChecked = document.getElementById('regFeePaidConfirm').checked;
-      const statusInput = document.querySelector('input[name="regStatus"]:checked');
-      const status = statusInput ? statusInput.value : 'Free';
+      // Always start Busy: map visibility requires admin police Cleared + Free status
+      const status = 'Busy';
 
       if (!name || !phone || !nic || !bankName || !accountNo || !accountHolder || !feeChecked) {
         showAlert('Please complete all details, account info, and confirm the Rs. 250 registration fee.', 'warning');
@@ -3600,7 +4328,7 @@
       renderAll();
       navigateTo('seller-admin', newCleaner.id);
       showAlert(
-        `${name} registered! Rs. 250 registration fee recorded. Seller ID: ${newCleaner.id}. Opened your Cleaner Order Admin Panel.`,
+        `${name} registered! Rs. 250 fee recorded. ID: ${newCleaner.id}. You appear on the Live Map only after admin approves police clearance, then set status to Free.`,
         'success'
       );
     }
@@ -3620,12 +4348,37 @@
       }
     }
 
-    function changeOrderHours(delta) {
-      const next = orderHours + delta;
-      if (next < 1 || next > 12) return;
-      orderHours = next;
+    // Duration units. orderHours always holds the total billable hours.
+    const UNIT_HOURS = { hours: 1, days: 8, weeks: 40, months: 160, feet: 1 };
+    const FEET_RATE = 100; // Rs. 100 for 1 feet
+    const UNIT_RULES = { hours: { min: 0.5, max: 12, step: 0.5 }, days: { min: 1, max: 30, step: 1 },
+                         weeks: { min: 1, max: 12, step: 1 }, months: { min: 1, max: 12, step: 1 },
+                         feet: { min: 1, max: 100000, step: 1 } };   // limit: 1 to 100,000 ft
+    let orderUnit = 'feet', orderQty = 2;   // feet only: 2 ft = Rs. 200
+
+    function applyOrderQty(q) {
+      const r = UNIT_RULES[orderUnit];
+      q = orderUnit === 'feet' ? Math.round(q) : Math.round(q * 100) / 100;
+      orderQty = isFinite(q) ? Math.min(r.max, Math.max(r.min, q)) : orderQty;
+      orderHours = orderQty * UNIT_HOURS[orderUnit];
       updateOrderSummary();
     }
+    function changeOrderHours(dir) { applyOrderQty(orderQty + dir * UNIT_RULES[orderUnit].step); }
+    function setOrderHours(value) { applyOrderQty(parseFloat(value)); }
+    function setOrderUnit(unit) {
+      orderUnit = UNIT_HOURS[unit] ? unit : 'hours';
+      const input = document.getElementById('orderHoursValue');
+      if (input) { input.min = UNIT_RULES[orderUnit].min; input.max = UNIT_RULES[orderUnit].max; input.step = UNIT_RULES[orderUnit].step; }
+      const hint = document.getElementById('orderDurationHint');
+      if (hint) hint.textContent = orderUnit === 'feet' ? '1 feet = Rs. ' + FEET_RATE + ' (cleaner hourly rate not used)' : 'Hourly rate × hours (1 day = 8 hrs)';
+      applyOrderQty(orderUnit === 'hours' ? 2 : orderUnit === 'feet' ? 10 : 1);
+    }
+    // Total price: feet = qty × Rs. 100, every other unit = hourly rate × hours
+    function orderTotalFor(cleaner) {
+      return orderUnit === 'feet' ? Math.round(orderQty * FEET_RATE) : Math.round((cleaner ? cleaner.hourlyRate : 1500) * orderHours);
+    }
+    function isFeetOrder(o) { return o.unit === 'feet' || /· Feet$/.test(o.service || ''); }
+    function durText(o) { return isFeetOrder(o) ? `${o.hours} ft` : `${o.hours} hr`; }
 
     function setPaymentMethod(method) {
       paymentMethod = method === 'Card' ? 'Card' : 'Cash';
@@ -3658,7 +4411,7 @@
     function updateOrderSummary() {
       const cleaner = getSelectedFreeCleaner();
       const rate = cleaner ? cleaner.hourlyRate : 1500;
-      const total = rate * orderHours;
+      const total = orderTotalFor(cleaner);
       const platformFee = Math.round(total * PLATFORM_COMMISSION_RATE);
       const sellerPayout = total - platformFee;
 
@@ -3670,9 +4423,13 @@
       const btn = document.getElementById('placeOrderBtn');
       const btnText = document.getElementById('placeOrderBtnText');
 
-      if (hoursEl) hoursEl.textContent = orderHours;
+      if (hoursEl) { if (hoursEl.tagName === 'INPUT') { if (document.activeElement !== hoursEl) hoursEl.value = orderQty; } else hoursEl.textContent = orderHours; }
+      const feetRateEl = document.getElementById('feetRateVal');
+      if (feetRateEl) feetRateEl.textContent = FEET_RATE.toLocaleString();
+      const feetLine = document.getElementById('feetRateLine');
+      if (feetLine) feetLine.style.outline = orderUnit === 'feet' ? '2px solid #f59e0b' : 'none';
       if (totalEl) totalEl.textContent = `Rs. ${total.toLocaleString()}`;
-      if (rateEl) rateEl.textContent = `Rs. ${rate.toLocaleString()} / hr`;
+      if (rateEl) rateEl.textContent = orderUnit === 'feet' ? `Rs. ${FEET_RATE.toLocaleString()} / feet` : `Rs. ${rate.toLocaleString()} / hr`;
       if (feeEl) feeEl.textContent = `Rs. ${platformFee.toLocaleString()}`;
       if (payEl) payEl.textContent = `Rs. ${sellerPayout.toLocaleString()}`;
 
@@ -3730,8 +4487,8 @@
       }
 
       const route = calculateCustomerToSellerRoute(cleaner);
-      const service = document.getElementById('orderServiceSelect')?.value || cleaner.service;
-      const total = cleaner.hourlyRate * orderHours;
+      const service = (document.getElementById('orderServiceSelect')?.value || cleaner.service) + (orderUnit === 'feet' ? ' · Feet' : '');
+      const total = orderTotalFor(cleaner);
       const platformFee = Math.round(total * PLATFORM_COMMISSION_RATE);
       const sellerPayout = total - platformFee;
 
@@ -3742,7 +4499,8 @@
         cleanerPhone: cleaner.phone,
         customerName: safeText(sessionUserName) || 'Customer',
         service,
-        hours: orderHours,
+        hours: orderUnit === 'feet' ? orderQty : orderHours,
+        unit: orderUnit === 'feet' ? 'feet' : 'hours',
         customerArea: customerPin.label,
         paymentMethod,
         total,
@@ -3854,7 +4612,8 @@
       renderRegisteredPreview();
       renderOrdersList();
       renderSellerAdminPanel();
-      renderWebAdminPanel();
+      const bankHint = document.getElementById('platformBankHint');
+      if (bankHint) bankHint.textContent = platformBankOneLine();
       updateOrderSummary();
     }
 
@@ -4002,7 +4761,7 @@
                 }">${o.status}</span>
               </div>
               <div class="text-xs text-slate-600 mt-0.5">
-                ${o.service} (${o.hours} hr) • To: ${o.customerArea} • Total: <strong>Rs. ${o.total.toLocaleString()}</strong>
+                ${o.service} (${durText(o)}) • To: ${o.customerArea} • Total: <strong>Rs. ${o.total.toLocaleString()}</strong>
                 • 20% Fee: <strong class="text-brand">Rs. ${o.platformFee.toLocaleString()}</strong> • Cleaner (80%): <strong>Rs. ${o.sellerPayout.toLocaleString()}</strong>${o.rating ? ` • <span class="text-amber-500 font-bold"><i class="fa-solid fa-star"></i> ${o.rating}</span>` : ''}${o.tip ? ` • Tip Rs. ${o.tip}` : ''}
               </div>
             </div>
@@ -4120,7 +4879,7 @@
                             }">${o.status}</span>
                           </div>
                           <div class="text-xs text-slate-600 mt-1">
-                            ${o.service} • ${o.hours} hr • Location: ${o.customerArea} • ETA ~${o.etaMinutes || 15} mins
+                            ${o.service} • ${durText(o)} • Location: ${o.customerArea} • ETA ~${o.etaMinutes || 15} mins
                           </div>
                           <div class="text-xs font-semibold text-slate-800 mt-1">
                             Total: Rs. ${o.total.toLocaleString()} | 20% Fee: <span class="text-brand">Rs. ${o.platformFee.toLocaleString()}</span> | Your Payout (80%): <strong>Rs. ${o.sellerPayout.toLocaleString()}</strong>
@@ -4154,111 +4913,6 @@
       return `${PLATFORM_BANK.bankName} • ${PLATFORM_BANK.accountName} • Acct ${PLATFORM_BANK.accountNo} (${PLATFORM_BANK.branch})`;
     }
 
-    function renderWebAdminPanel() {
-      renderPoliceReview();
-      const hint = document.getElementById('platformBankHint');
-      if (hint) hint.textContent = platformBankOneLine();
-      const abl = document.getElementById('adminBankLine');
-      if (abl) abl.textContent = platformBankOneLine();
-      const sumEl = document.getElementById('webAdminSummaryCards');
-      const cashList = document.getElementById('webAdminCashOrdersList');
-      const cashBadge = document.getElementById('cashOrdersCountBadge');
-      const allOrdersEl = document.getElementById('webAdminAllOrdersList');
-      const cleanersEl = document.getElementById('webAdminCleanersList');
-      const authBadge = document.getElementById('webAdminAuthBadge');
-
-      if (authBadge) {
-        authBadge.textContent = isWebAdminAuthenticated ? 'Authenticated Web Admin' : 'Web Admin Overview';
-      }
-
-      const regFeeTotal = cleaners.length * REGISTRATION_FEE_LKR;
-      const completedOrders = orders.filter(o => o.status === 'Completed');
-      const commission20Total = completedOrders.reduce((s, o) => s + o.platformFee, 0);
-      const cashOrders = orders.filter(o => o.paymentMethod === 'Cash');
-      const cashGrossTotal = cashOrders.reduce((s, o) => s + o.total, 0);
-      const cashCommission20Total = cashOrders.filter(o => o.status === 'Completed').reduce((s, o) => s + o.platformFee, 0);
-
-      if (sumEl) {
-        sumEl.innerHTML = `
-          <div class="p-4 rounded-2xl bg-white border border-blue-200 shadow-sm">
-            <div class="text-[11px] font-bold text-slate-500">Registered Cleaners</div>
-            <div class="text-xl font-extrabold text-slate-900 mt-1">${cleaners.length}</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-white border border-blue-200 shadow-sm">
-            <div class="text-[11px] font-bold text-brand">Rs. 250 Reg Fees</div>
-            <div class="text-xl font-extrabold text-brand mt-1">Rs. ${regFeeTotal.toLocaleString()}</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-white border border-blue-200 shadow-sm">
-            <div class="text-[11px] font-bold text-brand">20% Order Commission</div>
-            <div class="text-xl font-extrabold text-brand mt-1">Rs. ${commission20Total.toLocaleString()}</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-white border border-blue-200 shadow-sm">
-            <div class="text-[11px] font-bold text-slate-700">Cash Orders Total</div>
-            <div class="text-xl font-extrabold text-slate-900 mt-1">Rs. ${cashGrossTotal.toLocaleString()}</div>
-          </div>
-          <div class="p-4 rounded-2xl bg-white border border-blue-200 shadow-sm">
-            <div class="text-[11px] font-bold text-brand">Cash 20% Commission</div>
-            <div class="text-xl font-extrabold text-brand mt-1">Rs. ${cashCommission20Total.toLocaleString()}</div>
-          </div>
-        `;
-      }
-
-      if (cashBadge) {
-        cashBadge.textContent = `${cashOrders.length} Cash ${cashOrders.length === 1 ? 'Order' : 'Orders'}`;
-      }
-
-      if (cashList) {
-        if (cashOrders.length === 0) {
-          cashList.innerHTML = `<p class="text-slate-500">No Cash orders recorded yet.</p>`;
-        } else {
-          cashList.innerHTML = cashOrders.map(o => `
-            <div class="p-3 rounded-xl border border-blue-200 bg-brand-light/50 flex flex-wrap items-center justify-between gap-2">
-              <div>
-                <span class="font-bold text-brand">${o.id}</span> • <strong>${o.cleanerName}</strong> (${o.cleanerId}) • Area: <strong>${o.customerArea}</strong> • Status: <strong>${o.status}</strong>
-                <div class="text-slate-600 mt-0.5">${o.service} (${o.hours} hr) • Cash Amount: <strong>Rs. ${o.total.toLocaleString()}</strong> • 20% Fee: <strong class="text-brand">Rs. ${o.platformFee.toLocaleString()}</strong> • Cleaner 80%: <strong>Rs. ${o.sellerPayout.toLocaleString()}</strong></div>
-              </div>
-              <span class="px-2.5 py-1 rounded-full bg-brand text-white font-bold text-[11px]">CASH</span>
-            </div>
-          `).join('');
-        }
-      }
-
-      if (allOrdersEl) {
-        if (orders.length === 0) {
-          allOrdersEl.innerHTML = `<p class="text-slate-500">No orders yet.</p>`;
-        } else {
-          allOrdersEl.innerHTML = orders.map(o => `
-            <div class="p-3 rounded-xl border border-blue-100 bg-brand-light/30">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-brand">${o.id} • ${o.cleanerName}</span>
-                <span class="font-bold text-slate-800">${o.paymentMethod} • ${o.status}</span>
-              </div>
-              <div class="text-slate-600 mt-0.5">
-                ${o.service} (${o.hours} hr) • To: ${o.customerArea} • Total: <strong>Rs. ${o.total.toLocaleString()}</strong> • 20% Fee: <strong class="text-brand">Rs. ${o.platformFee.toLocaleString()}</strong> • 80%: <strong>Rs. ${o.sellerPayout.toLocaleString()}</strong>
-              </div>
-            </div>
-          `).join('');
-        }
-      }
-
-      if (cleanersEl) {
-        if (cleaners.length === 0) {
-          cleanersEl.innerHTML = `<p class="text-slate-500">No cleaners registered yet.</p>`;
-        } else {
-          cleanersEl.innerHTML = cleaners.map(c => `
-            <div class="p-3 rounded-xl border border-blue-100 bg-brand-light/30 space-y-1">
-              <div class="flex items-center justify-between">
-                <span class="font-bold text-slate-900">${c.name} <span class="font-mono text-brand">(${c.id})</span></span>
-                <span class="px-2 py-0.5 rounded-full font-bold text-[11px] ${c.status === 'Free' ? 'bg-brand text-white' : 'bg-white border border-blue-200 text-slate-700'}">${c.status}</span>
-              </div>
-              <div class="text-slate-600">${c.service} • ${c.area} • Rs. ${c.hourlyRate.toLocaleString()}/hr • Phone: ${c.phone} • NIC: ${c.nic}</div>
-              <div class="text-slate-800 font-semibold">Bank: ${c.bankName} | Acct: <span class="font-mono">${c.accountNo}</span> (${c.accountHolder}) • Reg Fee: Rs. ${c.regFeePaid || 250}</div>
-            </div>
-          `).join('');
-        }
-      }
-    }
-
     // =========================================================================
     // PICKME-STYLE TRIP SUMMARY (RECEIPT + STAR RATING + TIP)
     // =========================================================================
@@ -4277,7 +4931,7 @@
       set('tsPayMethod', o.paymentMethod);
       set('tsCleaner', o.cleanerName); set('tsCleanerName', o.cleanerName);
       set('tsArea', o.customerArea);
-      set('tsHours', `${o.hours} hr`);
+      set('tsHours', durText(o));
       set('tsDistance', `${o.distanceKm} km`);
       set('tsFee', `Rs. ${o.platformFee.toLocaleString()}`);
       set('tsPayout', `Rs. ${o.sellerPayout.toLocaleString()}`);
@@ -4430,7 +5084,7 @@
         <div class="text-xs space-y-1.5 border-b border-dashed border-blue-200 pb-3">
           <div class="flex justify-between"><span class="text-slate-500">Cleaner</span><strong id="tsCleaner"></strong></div>
           <div class="flex justify-between"><span class="text-slate-500">Location</span><strong id="tsArea" class="text-right"></strong></div>
-          <div class="flex justify-between"><span class="text-slate-500">Duration</span><strong id="tsHours"></strong></div>
+          <div class="flex justify-between"><span class="text-slate-500">Feet</span><strong id="tsHours"></strong></div>
           <div class="flex justify-between"><span class="text-slate-500">Distance</span><strong id="tsDistance"></strong></div>
           <div class="flex justify-between"><span class="text-slate-500">Service fee (20%)</span><strong id="tsFee"></strong></div>
           <div class="flex justify-between"><span class="text-slate-500">Cleaner earns (80%)</span><strong id="tsPayout"></strong></div>
@@ -4457,5 +5111,423 @@
       </div>
     </div>
   </div>
+
+  <!-- ADMIN PASSWORD (Order Panel access for admin only) -->
+  <div id="adminPwModal" class="hidden fixed inset-0 z-[100] bg-slate-900/60 flex items-center justify-center p-4">
+    <form onsubmit="submitAdminPassword(event)" class="w-full max-w-sm bg-white rounded-2xl border border-blue-200 shadow-xl p-5 space-y-3">
+      <div class="flex items-center gap-2 font-extrabold text-slate-900 text-lg"><i class="fa-solid fa-lock text-brand"></i> Admin password</div>
+      <p class="text-xs text-slate-600">The Order Panel opens for all cleaners only with the admin password. Cleaners: please use <strong>Cleaner Login</strong> to open your own panel.</p>
+      <input id="adminPwInput" type="password" autocomplete="off" required placeholder="Admin password" class="w-full rounded-xl border border-blue-200 px-3.5 py-2.5 text-sm" />
+      <div id="adminPwError" class="text-xs font-semibold text-red-600 min-h-[16px]"></div>
+      <div class="flex gap-2 justify-end">
+        <button type="button" onclick="closeAdminPassword()" class="px-4 py-2.5 rounded-xl border border-blue-200 text-slate-700 text-xs font-bold">Cancel</button>
+        <button type="submit" class="px-4 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-bold">Open Order Panel</button>
+      </div>
+    </form>
+  </div>
+
+<script>
+// ===== CleanMe add-on: login popup, GPS, order alarm, live cleaner tracking =====
+(() => {
+  const box = (id, html) => {
+    const d = document.createElement('div');
+    d.id = id;
+    d.style.cssText = 'position:fixed;inset:0;z-index:100000;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:20px';
+    d.innerHTML = '<div style="background:#fff;color:#0f172a;border-radius:16px;padding:24px;max-width:340px;width:100%;text-align:center">' + html + '</div>';
+    document.body.appendChild(d);
+    return d;
+  };
+  const btn = (act, text, bg, fg = '#fff') =>
+    `<button type="button" data-a="${act}" style="display:block;width:100%;margin-top:10px;padding:13px;border-radius:10px;font-weight:700;background:${bg};color:${fg}">${text}</button>`;
+
+  // 1. Login / Sign up popup for guests
+  function welcome() {
+    if (sessionRole !== 'Guest') return;
+    const d = box('cmWelcome', '<h2 style="font-size:20px;font-weight:800">CleanMe LK</h2><p>Cleaner kenek book karanna login wenna.</p>'
+      + btn('login', 'Log in', '#2563eb') + btn('register', 'Sign up (cleaner register)', '#16a34a'));
+    d.onclick = e => {
+      const a = e.target.dataset.a;
+      if (!a) return;
+      d.remove();
+      if (a !== 'close') navigateTo(a);
+    };
+  }
+
+  // 2. GPS permission + pick the nearest free cleaner
+  function askGps() {
+    if (!navigator.geolocation) return;
+    navigator.geolocation.getCurrentPosition(() => {
+      useLiveGpsLocation();
+      setTimeout(() => {
+        const near = getFreeCleaners()
+          .map(c => ({ c, km: haversineKm(customerPin.lat, customerPin.lng, c.lat, c.lng) }))
+          .sort((a, b) => a.km - b.km)[0];
+        if (near) selectFreeCleaner(near.c.id);
+      }, 2500);
+    }, () => showAlert('Location permission eka Allow karanna.', 'warning'), { enableHighAccuracy: true });
+  }
+
+  // 3. Cleaner: ring on every new order
+  let seen = null, alarm = null, wake = null;
+  async function keepAwake() {
+    try {
+      if (navigator.wakeLock && (!wake || wake.released)) wake = await navigator.wakeLock.request('screen');
+    } catch (e) {}
+  }
+  function ring() {
+    if (alarm) return;
+    startRingtone();
+    alarm = box('cmAlarm', '<h2 style="font-size:22px;font-weight:800">Aluth order ekak!</h2>' + btn('ok', 'Order eka balanna', '#16a34a'));
+    alarm.onclick = e => {
+      if (!e.target.dataset.a) return;
+      stopRingtone(); alarm.remove(); alarm = null;
+      navigateTo('seller-admin', sessionCleanerId);
+    };
+    try { if (window.Notification && Notification.permission === 'granted') new Notification('CleanMe: aluth order ekak'); } catch (e) {}
+  }
+  document.addEventListener('click', () => {
+    if (sessionRole !== 'Cleaner') return;
+    keepAwake();
+    try { if (window.Notification && Notification.permission === 'default') Notification.requestPermission(); } catch (e) {}
+  });
+
+  // 4. Live cleaner position: cleaner sends, customer sees it on the map
+  const channels = {}, markers = {};
+  let watch = null, last = null;
+  function channel(id) {
+    if (!channels[id]) {
+      channels[id] = supabaseClient.channel('cleanme-gps-' + id)
+        .on('broadcast', { event: 'pos' }, ({ payload }) => {
+          if (sessionRole !== 'User' || !slMap) return;
+          const at = [payload.lat, payload.lng];
+          if (!markers[id]) markers[id] = L.circleMarker(at, { radius: 10, color: '#fff', weight: 3, fillColor: '#16a34a', fillOpacity: 1 })
+            .addTo(slMap).bindTooltip('Cleaner (live GPS)', { permanent: true });
+          markers[id].setLatLng(at);
+        }).subscribe();
+    }
+    return channels[id];
+  }
+
+  let role = 'Guest';
+  function tick() {
+    if (sessionRole !== role) {
+      role = sessionRole;
+      seen = null;
+      document.getElementById('cmWelcome')?.remove();
+      if (role !== 'Guest') askGps();
+      if (role === 'Cleaner') keepAwake();
+    }
+    const active = orders.filter(o => o.status === 'Active' &&
+      (role === 'Cleaner' ? o.cleanerId === sessionCleanerId : role === 'User' && o.customerName === sessionUserName));
+
+    if (role === 'Cleaner') {
+      if (seen && active.some(o => !seen.has(o.id))) ring();
+      seen = new Set([...(seen || []), ...active.map(o => o.id)]);
+    }
+    if (supabaseClient) active.forEach(o => channel(o.id));
+    Object.keys(channels).forEach(id => {
+      if (active.some(o => o.id === id)) return;
+      supabaseClient.removeChannel(channels[id]); delete channels[id];
+      markers[id]?.remove(); delete markers[id];
+    });
+
+    const share = role === 'Cleaner' && active.length > 0 && navigator.geolocation;
+    if (share && watch === null) {
+      watch = navigator.geolocation.watchPosition(p => { last = { lat: p.coords.latitude, lng: p.coords.longitude }; }, () => {}, { enableHighAccuracy: true });
+    } else if (!share && watch !== null) {
+      navigator.geolocation.clearWatch(watch); watch = null; last = null;
+    }
+    if (share && last) active.forEach(o => channels[o.id]?.send({ type: 'broadcast', event: 'pos', payload: last }));
+  }
+
+  window.addEventListener('load', () => {
+    setTimeout(welcome, 800);
+    setInterval(tick, 3000);
+    setInterval(() => { if (sessionRole === 'Cleaner') scheduleRemoteRefresh(); }, 15000);
+    document.addEventListener('visibilitychange', () => { if (!document.hidden && sessionRole === 'Cleaner') keepAwake(); });
+  });
+})();
+</script>
+<style>
+  header.sticky > div { transition: max-width .45s ease, margin .45s ease, border-radius .45s ease; }
+  header.sticky > div > div:first-child > :not(:first-child) { transition: opacity .2s ease; }
+  header.cm-mini > div { max-width: 160px !important; margin-left: 8px !important; border-radius: 16px; overflow: hidden; }
+  header.cm-mini > div > div:first-child > :not(:first-child), header.cm-mini #mobileMenu { display: none !important; }
+  header.cm-mini { padding-top: 8px; }
+</style>
+<script>
+(() => {
+  function shrinkNav() {
+    const header = document.querySelector('header.sticky');
+    const map = document.getElementById('sriLankaLeafletMap');
+    if (!header || !map) return;
+    const r = map.getBoundingClientRect();
+    const atMap = r.height > 0 && r.top < 160 && r.bottom > 90;
+    header.classList.toggle('cm-mini', atMap);
+  }
+  window.addEventListener('scroll', shrinkNav, { passive: true, capture: true });
+  window.addEventListener('resize', shrinkNav);
+  window.addEventListener('click', () => setTimeout(shrinkNav, 300));
+})();
+</script>
+<script>
+// Orders Log: only the logged-in person's orders, 5 at a time
+(() => {
+  const original = window.renderOrdersList;
+  let shown = 5, who = '';
+  window.renderOrdersList = function () {
+    const key = sessionRole + '|' + (sessionRole === 'User' ? sessionUserName : sessionCleanerId);
+    if (key !== who) { who = key; shown = 5; }
+    const all = orders;
+    const mine = all.filter(o =>
+      sessionRole === 'User' ? o.customerName === sessionUserName :
+      sessionRole === 'Cleaner' ? o.cleanerId === sessionCleanerId : false);
+    try { orders = mine.slice(0, shown); original(); }
+    finally { orders = all; }
+
+    const badge = document.getElementById('ordersCountBadge');
+    if (badge) badge.textContent = mine.length + (mine.length === 1 ? ' Order' : ' Orders');
+    const list = document.getElementById('ordersHistoryList');
+    if (!list) return;
+    if (sessionRole === 'Guest') list.innerHTML = '<p class="text-xs text-slate-500">Oyage orders balanna login wenna.</p>';
+    if (mine.length > shown) {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'w-full py-2.5 rounded-xl border border-blue-200 text-xs font-bold text-brand';
+      b.textContent = 'Show more (' + (mine.length - shown) + ')';
+      b.onclick = () => { shown += 5; window.renderOrdersList(); };
+      list.appendChild(b);
+    }
+  };
+  window.addEventListener('load', () => window.renderOrdersList());
+})();
+</script>
+<script>
+// 3D map: buildings drawn as houses (door, windows, roof)
+(() => {
+  function tile(wall, door) {
+    const c = document.createElement('canvas'); c.width = c.height = 32;
+    const g = c.getContext('2d');
+    const r = (color, x, y, w, h) => { g.fillStyle = color; g.fillRect(x, y, w, h); };
+    r(wall, 0, 0, 32, 32);
+    const win = x => { r('#8a8cff', x, 8, 10, 12); r('#bfe3ff', x + 1, 9, 8, 10); r('#ffffff', x + 4.5, 9, 1, 10); r('#ffffff', x + 1, 13.5, 8, 1); };
+    if (door) { r('#07072e', 4, 8, 10, 24); r('#facc15', 11, 20, 2, 2); win(19); }
+    else { win(3); win(19); }
+    return g.getImageData(0, 0, 32, 32);
+  }
+  function addHouses(m) {
+    if (!m.getSource('composite') || m.getLayer('cm-roof')) return;
+    if (!m.hasImage('cm-door')) m.addImage('cm-door', tile('#1c1cd0', true), { pixelRatio: 2 });
+    if (!m.hasImage('cm-win')) m.addImage('cm-win', tile('#1c1cd0', false), { pixelRatio: 2 });
+    const h = ['max', ['coalesce', ['get', 'height'], 6], 4];
+    const layer = (id, base, height, paint) => m.addLayer({
+      id, source: 'composite', 'source-layer': 'building', type: 'fill-extrusion', minzoom: 13,
+      paint: Object.assign({ 'fill-extrusion-base': base, 'fill-extrusion-height': height }, paint)
+    }, m.getLayer('m3d-trail') ? 'm3d-trail' : undefined);
+    layer('cm-ground', 0, ['min', h, 3], { 'fill-extrusion-pattern': 'cm-door' });
+    layer('cm-upper', ['min', h, 3], h, { 'fill-extrusion-pattern': 'cm-win' });
+    layer('cm-roof', h, ['+', h, 1.2], { 'fill-extrusion-color': '#3b3bff' });
+    // hide the old plain blocks
+    m.getStyle().layers
+      .filter(l => l.type === 'fill-extrusion' && l['source-layer'] === 'building' && !l.id.startsWith('cm-'))
+      .forEach(l => m.setLayoutProperty(l.id, 'visibility', 'none'));
+  }
+  setInterval(() => {
+    [map3d, place3d].forEach(m => { try { if (m) addHouses(m); } catch (e) { console.warn('houses', e); } });
+  }, 1500);
+})();
+</script>
+<script>
+// Order Panel button: cleaners enter their registered password; customers see "Order Logs"
+(() => {
+  const LABELS = ['Order Panel', 'Order Logs'];
+  function relabel() {
+    const want = sessionRole === 'User' ? 'Order Logs' : 'Order Panel';
+    document.querySelectorAll('header button, header a').forEach(b => {
+      const walker = document.createTreeWalker(b, NodeFilter.SHOW_TEXT);
+      let n;
+      while ((n = walker.nextNode())) {
+        const t = n.nodeValue.trim();
+        if (LABELS.includes(t)) { b.dataset.cmPanel = '1'; if (t !== want) n.nodeValue = n.nodeValue.replace(t, want); }
+      }
+    });
+  }
+
+  function askPassword() {
+    if (document.getElementById('cmPanelGate')) return;
+    const d = document.createElement('div');
+    d.id = 'cmPanelGate';
+    d.style.cssText = 'position:fixed;inset:0;z-index:100001;background:rgba(15,23,42,.7);display:flex;align-items:center;justify-content:center;padding:20px';
+    const field = 'style="width:100%;margin-top:10px;padding:12px;border:1px solid #bfdbfe;border-radius:10px"';
+    d.innerHTML = `<form style="background:#fff;color:#0f172a;border-radius:16px;padding:22px;max-width:340px;width:100%">
+      <b>Cleaner Order Panel</b>
+      <input name="u" required placeholder="Username" autocomplete="username" ${field}>
+      <input name="p" type="password" required placeholder="Password" autocomplete="current-password" ${field}>
+      <button style="width:100%;margin-top:12px;padding:12px;border-radius:10px;background:#2563eb;color:#fff;font-weight:700">Open panel</button>
+      <div style="display:flex;justify-content:space-between;margin-top:12px;font-size:12px">
+        <button type="button" data-a="admin">Admin</button><button type="button" data-a="close">Close</button></div></form>`;
+    document.body.appendChild(d);
+    d.onclick = e => {
+      const a = e.target.dataset.a;
+      if (!a) return;
+      d.remove();
+      if (a === 'admin') navigateTo('seller-admin');
+    };
+    d.querySelector('form').onsubmit = async e => {
+      e.preventDefault();
+      const f = e.target;
+      try {
+        const name = f.u.value.trim();
+        const salt = await accRpc('cleaner_get_salt', { p_username: name });
+        const hash = salt && await pbkdf2Hex(f.p.value, salt);
+        const id = hash && await accRpc('cleaner_login', { p_username: name, p_hash: hash });
+        const c = id && cleaners.find(x => x.id === id);
+        if (!c) { showAlert('Username hari password hari waradi.', 'warning'); return; }
+        sessionRole = 'Cleaner';
+        sessionUserName = c.name;
+        sessionCleanerId = activeAdminSellerId = c.id;
+        sessionAuthHash = hash;
+        isWebAdminAuthenticated = false;
+        updateSessionPill();
+        d.remove();
+        navigateTo('seller-admin', c.id);
+      } catch (err) {
+        console.error(err);
+        showAlert('Login wenna bari una.', 'warning');
+      }
+    };
+  }
+
+  window.addEventListener('click', e => {
+    const b = e.target.closest && e.target.closest('[data-cm-panel]');
+    if (!b) return;
+    e.preventDefault();
+    e.stopPropagation();
+    document.getElementById('mobileMenu')?.classList.remove('open');
+    if (sessionRole === 'User') {
+      navigateTo('home');
+      setTimeout(() => document.getElementById('ordersHistoryList')?.scrollIntoView({ behavior: 'smooth', block: 'center' }), 300);
+    } else askPassword();
+  }, true);
+
+  window.addEventListener('load', () => { relabel(); setInterval(relabel, 1000); });
+})();
+</script>
+<script>
+// Cleaner "Free" = real GPS on. GPS lost or denied = automatically Busy.
+(() => {
+  const orig = window.sellerSetStatus;
+  // the old "patrol" loop moved every Free cleaner in a fake circle; show real positions instead
+  window.startCleanerPatrolLoop = function () {
+    if (patrolTimer) clearInterval(patrolTimer);
+    let n = 0;
+    patrolTimer = setInterval(() => {
+      if (sessionRole !== 'Cleaner' && ++n % 3 === 0) scheduleRemoteRefresh();
+      const home = document.getElementById('view-home');
+      if (home && !home.classList.contains('hidden') && !isDraggingPin) { renderSriLankaMap(); updateOrderSummary(); }
+    }, 4000);
+  };
+  window.startCleanerPatrolLoop();
+  let watchId = null, watchFor = null, lastSync = 0, lastDraw = 0, lastAt = null, meDot = null;
+
+  const getPos = () => new Promise((ok, no) =>
+    navigator.geolocation ? navigator.geolocation.getCurrentPosition(ok, no, { enableHighAccuracy: true, timeout: 15000 }) : no({ code: 2 }));
+  const meters = (a, b) => haversineKm(a.lat, a.lng, b.lat, b.lng) * 1000;
+
+  function stopWatch() {
+    if (watchId !== null) navigator.geolocation.clearWatch(watchId);
+    watchId = watchFor = lastAt = null;
+    if (meDot) { try { meDot.remove(); } catch (e) {} meDot = null; }
+  }
+  async function goBusy(id, why) {
+    stopWatch();
+    const c = cleaners.find(x => x.id === id);
+    if (c && c.status === 'Free') await orig(id, 'Busy');
+    if (why) showAlert(why, 'warning');
+  }
+  function moveTo(c, p) {
+    c.lat = c.baseLat = p.coords.latitude; c.lng = c.baseLng = p.coords.longitude;
+    const now = Date.now(), here = { lat: c.lat, lng: c.lng };
+    if (now - lastSync > 15000 || (lastAt && meters(lastAt, here) > 25)) {
+      lastSync = now; lastAt = here;
+      syncCleanerToSupabase(c);
+    }
+    if (now - lastDraw > 5000) { lastDraw = now; renderAll(); }
+    try { // live dot on the cleaner's own Customer Location Map
+      if (_addCleanerMap) {
+        if (!meDot || !_addCleanerMap.hasLayer(meDot))
+          meDot = L.circleMarker(here, { radius: 9, color: '#fff', weight: 3, fillColor: '#16a34a', fillOpacity: 1 }).addTo(_addCleanerMap).bindTooltip('You (live GPS)');
+        meDot.setLatLng(here);
+      }
+    } catch (e) {}
+  }
+  function startWatch(id) {
+    if (watchId !== null && watchFor === id) return;
+    stopWatch();
+    watchFor = id;
+    watchId = navigator.geolocation.watchPosition(
+      p => { const c = cleaners.find(x => x.id === id); if (c && c.status === 'Free') moveTo(c, p); },
+      err => { if (err.code === 1 || err.code === 2) goBusy(id, 'GPS off wela, nisa oyawa Busy karala thiyenawa.'); },
+      { enableHighAccuracy: true, maximumAge: 5000 });
+    navigator.permissions?.query({ name: 'geolocation' }).then(s => {
+      s.onchange = () => { if (s.state === 'denied') goBusy(id, 'Location permission eka off kala, nisa oyawa Busy karala thiyenawa.'); };
+    }).catch(() => {});
+  }
+
+  window.sellerSetStatus = async function (id, next) {
+    if (next !== 'Free') { stopWatch(); return orig(id, next); }
+    try {
+      const p = await getPos();
+      const c = cleaners.find(x => x.id === id);
+      if (c) { c.lat = c.baseLat = p.coords.latitude; c.lng = c.baseLng = p.coords.longitude; }
+    } catch (e) {
+      return goBusy(id, 'Free wenna GPS on karanna ona. Location permission eka Allow karanna.');
+    }
+    await orig(id, 'Free');
+    startWatch(id);
+  };
+
+  setInterval(() => {
+    if (sessionRole !== 'Cleaner') { if (watchId !== null) { const id = watchFor; stopWatch(); goBusy(id); } return; }
+    const me = cleaners.find(c => c.id === sessionCleanerId);
+    if (me && me.status === 'Free' && watchId === null) startWatch(me.id);
+  }, 4000);
+})();
+</script>
+<!-- 🎅 SANTA FLY-BY — delete this block to remove -->
+<style id="santaFlyStyle">
+  #santaFly{position:fixed;top:45vh;left:0;z-index:9997;pointer-events:none;
+    font-size:clamp(34px,6vw,64px);line-height:1;white-space:nowrap;
+    animation:santaAcross 22s linear 2 forwards;will-change:transform}  /* 2 flights per page load, then stays off-screen */
+  #santaFly .bob{display:inline-flex;align-items:flex-end;gap:.05em;
+    animation:santaBob 1.8s ease-in-out infinite;filter:drop-shadow(0 6px 6px rgba(0,0,0,.25))}
+  #santaFly .sleigh{position:relative;display:inline-block}
+  #santaFly .sleigh .santa{position:absolute;left:.12em;top:-.42em;font-size:.95em}
+  #santaFly .sleigh .gifts{position:absolute;left:.62em;top:-.3em;font-size:.55em}
+  #santaFly .trail{font-size:.5em;letter-spacing:.35em;margin-left:.4em;opacity:.9;
+    animation:santaTwinkle .9s ease-in-out infinite}
+  #santaFly .hoho{position:absolute;left:38%;top:-1.15em;font:800 .26em/1 Inter,sans-serif;
+    background:#fff;color:#b91c1c;border:2px solid #b91c1c;border-radius:9999px;padding:.35em .8em;
+    animation:santaTwinkle 1.2s ease-in-out infinite}
+  @keyframes santaAcross{
+    0%{transform:translateX(105vw)}
+    75%,100%{transform:translateX(-120%)}      /* flies across, then rests off-screen */
+  }
+  @keyframes santaBob{0%,100%{transform:translateY(-10px) rotate(-2deg)}50%{transform:translateY(12px) rotate(2deg)}}
+  @keyframes santaTwinkle{0%,100%{opacity:1}50%{opacity:.4}}
+</style>
+<div id="santaFly" aria-hidden="true">
+  <span class="hoho">Ho Ho Ho! 🎄</span>
+  <span class="bob">
+    <span>🦌</span><span>🦌</span><span>🦌</span>
+    <span class="sleigh">🛷<span class="santa">🎅</span><span class="gifts">🎁</span></span>
+    <span class="trail">✨✨✨</span>
+  </span>
+</div>
+<script>
+  // After the 2nd flight finishes, remove Santa completely
+  (function(){var s=document.getElementById('santaFly');if(s)s.addEventListener('animationend',function(e){if(e.target===s)s.remove();});})();
+</script>
+
 </body>
 </html>
