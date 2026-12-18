@@ -11,7 +11,7 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   
- </head>
+ <script src="/_aistudio-iframe.js?v=b4dec409"></script></head>
 <style>
   #cleanmeSnowOverlay {
     position: fixed !important;
@@ -1116,7 +1116,7 @@ footer { border-top: 3px solid #f5c451 !important; }
             <div class="flex items-center justify-between p-3 rounded-xl border border-blue-100 bg-brand-light/40">
               <div>
                 <div class="text-sm font-bold text-slate-900">Feet Rate</div>
-                <div class="text-xs font-semibold text-slate-600 whitespace-nowrap">Rs. <span id="feetRateVal">100</span> / 1 ft &nbsp;•&nbsp; max 100,000 ft</div>
+                <div class="text-xs font-semibold text-slate-600 whitespace-nowrap">Rs. <span id="feetRateVal">5</span> / 1 ft &nbsp;•&nbsp; max 100,000 ft</div>
               </div>
               <div class="flex items-center gap-2.5">
                 <button type="button" onclick="changeOrderHours(-1)" class="w-8 h-8 rounded-lg bg-white border border-blue-200 hover:border-brand text-brand font-bold flex items-center justify-center">-</button>
@@ -1140,15 +1140,15 @@ footer { border-top: 3px solid #f5c451 !important; }
               <div class="flex items-center justify-between">
                 <div>
                   <div class="text-xs text-slate-500 font-medium">Order Total</div>
-                  <div id="orderTotalPrice" class="text-2xl font-extrabold text-brand">Rs. 3,000</div>
+                  <div id="orderTotalPrice" class="text-2xl font-extrabold text-brand">Rs. 10</div>
                 </div>
                 <span id="orderRateNote" class="text-xs font-semibold text-slate-600 bg-brand-light px-2.5 py-1 rounded-lg">
-                  Rs. 1,500 / hr
+                  Rs. 5 / feet
                 </span>
               </div>
               <div class="p-2.5 rounded-xl bg-brand-light/70 border border-blue-100 text-[11px] text-slate-700 flex items-center justify-between">
-                <span>20% Commission: <strong id="commission20Text" class="text-brand">Rs. 600</strong></span>
-                <span>Cleaner Payout (80%): <strong id="seller80Text" class="text-slate-900">Rs. 2,400</strong></span>
+                <span>20% Commission: <strong id="commission20Text" class="text-brand">Rs. 2</strong></span>
+                <span>Cleaner Payout (80%): <strong id="seller80Text" class="text-slate-900">Rs. 8</strong></span>
               </div>
               <p class="text-[11px] text-slate-600">
                 When the job is completed, <strong>20%</strong> platform commission must be transferred to
@@ -1284,8 +1284,9 @@ footer { border-top: 3px solid #f5c451 !important; }
                     <i class="fa-solid fa-phone"></i> Call
                   </button>
                   
-                  <button type="button" onclick="sendQuickRiderMessage()" class="px-3 py-2 rounded-xl bg-white border border-blue-200 hover:border-brand text-slate-800 text-xs font-bold inline-flex items-center gap-1.5">
+                  <button type="button" id="liveTrackMsgBtn" onclick="sendQuickRiderMessage()" class="relative px-3 py-2 rounded-xl bg-white border border-blue-200 hover:border-brand text-slate-800 text-xs font-bold inline-flex items-center gap-1.5">
                     <i class="fa-solid fa-comment-dots text-brand"></i> Message
+                    <span id="liveTrackMsgBadge" class="hidden min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-extrabold inline-flex items-center justify-center">0</span>
                   </button>
                   <button type="button" id="liveTrackCompleteBtn" onclick="completeCurrentTrackedOrder()" class="px-3 py-2 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs font-bold shadow-sm">
                     Finish & Pay (-20%)
@@ -3100,8 +3101,11 @@ footer { border-top: 3px solid #f5c451 !important; }
     }
 
     function sendQuickRiderMessage() {
-      if (!liveTrackingState) return;
-      showAlert(`Message sent to ${liveTrackingState.cleanerName}: "Hi, I am at ${customerPin.label}. Please call when you reach the gate."`, 'info');
+      if (!liveTrackingState) {
+        showAlert('Place an order first to message your cleaner.', 'info');
+        return;
+      }
+      openOrderChat(liveTrackingState.orderId, 'customer', liveTrackingState.cleanerName);
     }
 
     async function completeCurrentTrackedOrder() {
@@ -4350,11 +4354,11 @@ footer { border-top: 3px solid #f5c451 !important; }
 
     // Duration units. orderHours always holds the total billable hours.
     const UNIT_HOURS = { hours: 1, days: 8, weeks: 40, months: 160, feet: 1 };
-    const FEET_RATE = 100; // Rs. 100 for 1 feet
+    const FEET_RATE = 5; // Rs. 5 for 1 feet
     const UNIT_RULES = { hours: { min: 0.5, max: 12, step: 0.5 }, days: { min: 1, max: 30, step: 1 },
                          weeks: { min: 1, max: 12, step: 1 }, months: { min: 1, max: 12, step: 1 },
                          feet: { min: 1, max: 100000, step: 1 } };   // limit: 1 to 100,000 ft
-    let orderUnit = 'feet', orderQty = 2;   // feet only: 2 ft = Rs. 200
+    let orderUnit = 'feet', orderQty = 2;   // feet only: 2 ft = Rs. 10
 
     function applyOrderQty(q) {
       const r = UNIT_RULES[orderUnit];
@@ -4373,7 +4377,7 @@ footer { border-top: 3px solid #f5c451 !important; }
       if (hint) hint.textContent = orderUnit === 'feet' ? '1 feet = Rs. ' + FEET_RATE + ' (cleaner hourly rate not used)' : 'Hourly rate × hours (1 day = 8 hrs)';
       applyOrderQty(orderUnit === 'hours' ? 2 : orderUnit === 'feet' ? 10 : 1);
     }
-    // Total price: feet = qty × Rs. 100, every other unit = hourly rate × hours
+    // Total price: feet = qty × Rs. 5, every other unit = hourly rate × hours
     function orderTotalFor(cleaner) {
       return orderUnit === 'feet' ? Math.round(orderQty * FEET_RATE) : Math.round((cleaner ? cleaner.hourlyRate : 1500) * orderHours);
     }
@@ -4767,9 +4771,15 @@ footer { border-top: 3px solid #f5c451 !important; }
             </div>
             ${
               isActive
-                ? `<button type="button" onclick="cleanerCompleteJobWithPayment('${o.id}')" class="px-3 py-1.5 rounded-lg bg-brand hover:bg-brand-dark text-white text-xs font-bold whitespace-nowrap transition">
-                     Complete Job (20% Fee)
-                   </button>`
+                ? `<div class="flex flex-wrap items-center gap-1.5 shrink-0">
+                     <button type="button" onclick="openChatFromOrder('${o.id}')" class="relative px-3 py-1.5 rounded-lg bg-white border border-blue-200 hover:border-brand text-slate-800 text-xs font-bold inline-flex items-center gap-1.5 whitespace-nowrap transition">
+                       <i class="fa-solid fa-comment-dots text-brand"></i> Message
+                       <span data-chat-badge="${o.id}" class="hidden min-w-[16px] h-[16px] px-1 rounded-full bg-red-500 text-white text-[10px] font-extrabold inline-flex items-center justify-center">0</span>
+                     </button>
+                     <button type="button" onclick="cleanerCompleteJobWithPayment('${o.id}')" class="px-3 py-1.5 rounded-lg bg-brand hover:bg-brand-dark text-white text-xs font-bold whitespace-nowrap transition">
+                       Complete Job (20% Fee)
+                     </button>
+                   </div>`
                 : `<span class="text-xs font-semibold text-slate-500">Completed</span>`
             }
           </div>
@@ -4890,6 +4900,10 @@ footer { border-top: 3px solid #f5c451 !important; }
                             ? `<div class="flex flex-col gap-1.5 shrink-0">
                                  <button type="button" onclick="cleanerCallCustomer('${o.id}')" class="px-3 py-1.5 rounded-lg bg-white border border-blue-200 hover:border-brand text-brand text-xs font-bold inline-flex items-center justify-center gap-1.5">
                                    <i class="fa-solid fa-phone"></i> Call customer
+                                 </button>
+                                 <button type="button" onclick="cleanerMessageCustomer('${o.id}')" class="relative px-3 py-1.5 rounded-lg bg-white border border-blue-200 hover:border-brand text-slate-800 text-xs font-bold inline-flex items-center justify-center gap-1.5">
+                                   <i class="fa-solid fa-comment-dots text-brand"></i> Message customer
+                                   <span data-chat-badge="${o.id}" class="hidden min-w-[16px] h-[16px] px-1 rounded-full bg-red-500 text-white text-[10px] font-extrabold inline-flex items-center justify-center">0</span>
                                  </button>
                                  <button type="button" onclick="cleanerCompleteJobWithPayment('${o.id}', 'Cash')" class="px-3 py-1.5 rounded-lg bg-brand hover:bg-brand-dark text-white text-xs font-bold">
                                    Complete (Cash • -20%)
@@ -5527,6 +5541,549 @@ footer { border-top: 3px solid #f5c451 !important; }
 <script>
   // After the 2nd flight finishes, remove Santa completely
   (function(){var s=document.getElementById('santaFly');if(s)s.addEventListener('animationend',function(e){if(e.target===s)s.remove();});})();
+</script>
+
+<!-- ===================== REAL-TIME CUSTOMER <-> CLEANER CHAT ===================== -->
+<style>
+  #cmChatOverlay { z-index: 3500; }
+  #cmChatMessages::-webkit-scrollbar { width: 6px; }
+  #cmChatMessages::-webkit-scrollbar-thumb { background: rgba(20,83,45,.28); border-radius: 9999px; }
+  .cm-msg-bubble { max-width: 82%; word-break: break-word; white-space: pre-wrap; }
+</style>
+
+<div id="cmChatOverlay" class="hidden fixed inset-x-0 bottom-0 sm:inset-auto sm:bottom-5 sm:right-5 sm:w-[370px] sm:max-w-[calc(100vw-2.5rem)]" role="dialog" aria-label="Order Chat">
+  <div class="bg-white sm:rounded-3xl rounded-t-3xl shadow-2xl border border-blue-200 overflow-hidden flex flex-col" style="height: min(500px, 78vh);">
+    <!-- Header -->
+    <div class="px-4 py-3 text-white flex items-center justify-between gap-2 shrink-0" style="background:linear-gradient(110deg,#082f1d 0%,#14532d 65%,#7f1d1d 100%);">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <div id="cmChatAvatar" class="w-9 h-9 rounded-full bg-white/15 border border-white/25 flex items-center justify-center font-extrabold text-sm shrink-0">C</div>
+        <div class="min-w-0">
+          <div id="cmChatPeerName" class="font-extrabold text-sm leading-tight truncate">Chat</div>
+          <div class="text-[11px] text-white/80 flex items-center gap-1.5">
+            <span id="cmChatStatusDot" class="w-2 h-2 rounded-full bg-emerald-400"></span>
+            <span id="cmChatOrderMeta" class="truncate">Order</span>
+          </div>
+        </div>
+      </div>
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button type="button" onclick="cmChatCallPeer()" title="Voice Call" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-xs transition">
+          <i class="fa-solid fa-phone"></i>
+        </button>
+        <button type="button" onclick="closeOrderChat()" title="Close chat" class="w-8 h-8 rounded-full bg-white/15 hover:bg-white/25 text-white flex items-center justify-center text-sm transition">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- Messages Body -->
+    <div id="cmChatMessages" class="flex-1 overflow-y-auto p-3.5 space-y-2.5 bg-slate-50">
+      <div class="text-center text-xs text-slate-400 py-8">No messages yet. Say hello!</div>
+    </div>
+
+    <!-- Quick Replies -->
+    <div id="cmChatQuickReplies" class="px-3 py-2 bg-white border-t border-slate-100 flex items-center gap-1.5 overflow-x-auto shrink-0" style="scrollbar-width:none;"></div>
+
+    <!-- Input Bar -->
+    <form id="cmChatForm" onsubmit="submitOrderChatMessage(event)" class="p-2.5 bg-white border-t border-blue-100 flex items-center gap-2 shrink-0">
+      <input
+        id="cmChatInput"
+        type="text"
+        maxlength="600"
+        autocomplete="off"
+        placeholder="Type a message..."
+        class="flex-1 rounded-2xl border border-blue-200 bg-slate-50 focus:bg-white px-3.5 py-2.5 text-sm text-slate-900 focus:outline-none focus:border-brand"
+      />
+      <button type="submit" id="cmChatSendBtn" class="w-10 h-10 rounded-full bg-brand hover:bg-brand-dark text-white flex items-center justify-center shadow-sm shrink-0 transition" aria-label="Send message">
+        <i class="fa-solid fa-paper-plane text-sm"></i>
+      </button>
+    </form>
+  </div>
+</div>
+
+<!-- Incoming Chat Toast -->
+<div id="cmChatToast" class="hidden fixed top-20 right-4 z-[3550] max-w-xs w-[calc(100vw-2rem)] bg-slate-900 text-white rounded-2xl shadow-2xl border border-white/15 p-3 cursor-pointer" onclick="openToastChat()">
+  <div class="flex items-start gap-2.5">
+    <div class="w-8 h-8 rounded-full bg-emerald-500 text-white flex items-center justify-center text-xs shrink-0"><i class="fa-solid fa-comment-dots"></i></div>
+    <div class="min-w-0 flex-1">
+      <div id="cmChatToastTitle" class="text-xs font-extrabold truncate">New message</div>
+      <div id="cmChatToastBody" class="text-xs text-slate-300 truncate mt-0.5"></div>
+    </div>
+    <button type="button" onclick="event.stopPropagation();document.getElementById('cmChatToast').classList.add('hidden')" class="text-slate-400 hover:text-white text-xs px-1"><i class="fa-solid fa-xmark"></i></button>
+  </div>
+</div>
+
+<script>
+// ===== CleanMe Real-Time Two-Way Messaging (Customer <-> Cleaner) =====
+(() => {
+  const CHAT_CACHE_PREFIX = 'cleanme_chat_v1_';
+  const MAX_MESSAGES = 200;
+  const QUICK_CUSTOMER = [
+    'I am at the gate',
+    'Please call when you arrive',
+    'Where are you now?',
+    'Thank you!'
+  ];
+  const QUICK_CLEANER = [
+    'I am on the way',
+    '5 minutes away',
+    'Arrived at your gate',
+    'Starting the cleaning now'
+  ];
+
+  const chatChannels = new Map();     // orderId -> { ch, role, ready }
+  const chatHistory = new Map();      // orderId -> Array<msg>
+  const chatUnread = new Map();       // orderId -> number
+  const chatLoadedFromDb = new Set();
+  let chatDbAvailable = true;         // auto-disables if optional order_messages table doesn't exist
+  let activeChat = null;              // { orderId, role, peerName }
+  let toastTarget = null;             // { orderId, role, peerName }
+  let toastTimer = null;
+
+  function loadLocalHistory(orderId) {
+    if (chatHistory.has(orderId)) return chatHistory.get(orderId);
+    let arr = [];
+    try {
+      const raw = localStorage.getItem(CHAT_CACHE_PREFIX + orderId);
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed)) arr = parsed;
+      }
+    } catch (e) {}
+    chatHistory.set(orderId, arr);
+    return arr;
+  }
+
+  function saveLocalHistory(orderId) {
+    try {
+      const list = (chatHistory.get(orderId) || []).slice(-MAX_MESSAGES);
+      localStorage.setItem(CHAT_CACHE_PREFIX + orderId, JSON.stringify(list));
+    } catch (e) {}
+  }
+
+  function mySenderName(role, orderId) {
+    if (role === 'cleaner') {
+      const c = typeof cleaners !== 'undefined' ? cleaners.find(x => x.id === sessionCleanerId) : null;
+      return (c && c.name) || (typeof sessionUserName === 'string' && sessionUserName) || 'Cleaner';
+    }
+    const o = typeof orders !== 'undefined' ? orders.find(x => x.id === orderId) : null;
+    return (typeof sessionUserName === 'string' && sessionUserName) || (o && o.customerName) || 'Customer';
+  }
+
+  function formatChatTime(isoOrTs) {
+    try {
+      const d = new Date(isoOrTs);
+      if (Number.isNaN(d.getTime())) return '';
+      return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    } catch (e) { return ''; }
+  }
+
+  function playChatChime() {
+    try {
+      const Ctx = window.AudioContext || window.webkitAudioContext;
+      if (!Ctx) return;
+      const ctx = new Ctx();
+      if (ctx.state === 'suspended') ctx.resume().catch(() => {});
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(660, ctx.currentTime);
+      osc.frequency.exponentialRampToValueAtTime(990, ctx.currentTime + 0.12);
+      gain.gain.setValueAtTime(0.001, ctx.currentTime);
+      gain.gain.linearRampToValueAtTime(0.14, ctx.currentTime + 0.02);
+      gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + 0.25);
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+      osc.start();
+      osc.stop(ctx.currentTime + 0.26);
+      setTimeout(() => { try { ctx.close(); } catch (e) {} }, 350);
+    } catch (e) {}
+  }
+
+  function updateUnreadBadges() {
+    const liveBadge = document.getElementById('liveTrackMsgBadge');
+    if (liveBadge && typeof liveTrackingState !== 'undefined' && liveTrackingState) {
+      const n = chatUnread.get(liveTrackingState.orderId) || 0;
+      liveBadge.textContent = n > 9 ? '9+' : String(n);
+      liveBadge.classList.toggle('hidden', n === 0);
+    } else if (liveBadge) {
+      liveBadge.classList.add('hidden');
+    }
+
+    document.querySelectorAll('[data-chat-badge]').forEach(el => {
+      const oid = el.getAttribute('data-chat-badge');
+      const n = chatUnread.get(oid) || 0;
+      el.textContent = n > 9 ? '9+' : String(n);
+      el.classList.toggle('hidden', n === 0);
+    });
+  }
+
+  function addMessageIdempotent(orderId, msg, isIncoming = false) {
+    if (!msg || !msg.id || !msg.text) return false;
+    const list = loadLocalHistory(orderId);
+    if (list.some(m => m.id === msg.id)) return false;
+
+    const clean = {
+      id: String(msg.id),
+      orderId: String(orderId),
+      senderRole: msg.senderRole === 'cleaner' ? 'cleaner' : 'customer',
+      senderName: safeText(msg.senderName || (msg.senderRole === 'cleaner' ? 'Cleaner' : 'Customer')),
+      text: String(msg.text).slice(0, 600),
+      createdAt: msg.createdAt || new Date().toISOString()
+    };
+    list.push(clean);
+    list.sort((a, b) => new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime());
+    if (list.length > MAX_MESSAGES) list.splice(0, list.length - MAX_MESSAGES);
+    saveLocalHistory(orderId);
+
+    const isOpenHere = activeChat && activeChat.orderId === orderId;
+    if (isOpenHere) {
+      renderChatMessages();
+    } else if (isIncoming) {
+      chatUnread.set(orderId, (chatUnread.get(orderId) || 0) + 1);
+      updateUnreadBadges();
+      playChatChime();
+      showChatToast(orderId, clean);
+    }
+    return true;
+  }
+
+  function showChatToast(orderId, msg) {
+    const toast = document.getElementById('cmChatToast');
+    const title = document.getElementById('cmChatToastTitle');
+    const body = document.getElementById('cmChatToastBody');
+    if (!toast || !title || !body) return;
+    const entry = chatChannels.get(orderId);
+    const myRole = entry ? entry.role : (sessionRole === 'Cleaner' ? 'cleaner' : 'customer');
+    toastTarget = { orderId, role: myRole, peerName: msg.senderName };
+    title.textContent = `${msg.senderName} (${orderId})`;
+    body.textContent = msg.text;
+    toast.classList.remove('hidden');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.add('hidden'), 6000);
+  }
+
+  window.openToastChat = function () {
+    const toast = document.getElementById('cmChatToast');
+    if (toast) toast.classList.add('hidden');
+    if (toastTarget) window.openOrderChat(toastTarget.orderId, toastTarget.role, toastTarget.peerName);
+  };
+
+  async function loadHistoryFromDb(orderId) {
+    if (!chatDbAvailable || !supabaseClient || chatLoadedFromDb.has(orderId)) return;
+    chatLoadedFromDb.add(orderId);
+    try {
+      const { data, error } = await supabaseClient
+        .from('order_messages')
+        .select('id, order_id, sender_role, sender_name, body, created_at')
+        .eq('order_id', orderId)
+        .order('created_at', { ascending: true })
+        .limit(100);
+      if (error) {
+        const msg = String(error.message || error.code || '');
+        if (error.code === '42P01' || error.code === 'PGRST205' || /relation|does not exist|not found/i.test(msg)) {
+          chatDbAvailable = false;
+        }
+        return;
+      }
+      if (Array.isArray(data)) {
+        data.forEach(r => addMessageIdempotent(orderId, {
+          id: r.id,
+          senderRole: r.sender_role,
+          senderName: r.sender_name,
+          text: r.body,
+          createdAt: r.created_at
+        }, false));
+        if (activeChat && activeChat.orderId === orderId) renderChatMessages();
+      }
+    } catch (e) {
+      chatDbAvailable = false;
+    }
+  }
+
+  async function saveMessageToDb(orderId, msg) {
+    if (!chatDbAvailable || !supabaseClient) return;
+    try {
+      const { error } = await supabaseClient.from('order_messages').insert({
+        id: msg.id,
+        order_id: orderId,
+        sender_role: msg.senderRole,
+        sender_name: msg.senderName,
+        body: msg.text,
+        created_at: msg.createdAt
+      });
+      if (error) {
+        const errMsg = String(error.message || error.code || '');
+        if (error.code === '42P01' || error.code === 'PGRST205' || /relation|does not exist|not found/i.test(errMsg)) {
+          chatDbAvailable = false;
+        }
+      }
+    } catch (e) {
+      chatDbAvailable = false;
+    }
+  }
+
+  function handleChatBroadcast(orderId, payload) {
+    const entry = chatChannels.get(orderId);
+    if (!payload) return;
+
+    if (payload.type === 'msg' && payload.message) {
+      const msg = payload.message;
+      const myRole = entry ? entry.role : (sessionRole === 'Cleaner' ? 'cleaner' : 'customer');
+      const isIncoming = msg.senderRole !== myRole;
+      addMessageIdempotent(orderId, msg, isIncoming);
+      return;
+    }
+
+    if (payload.type === 'sync_request') {
+      const list = loadLocalHistory(orderId).slice(-50);
+      if (list.length > 0 && entry && entry.ch) {
+        try {
+          entry.ch.send({ type: 'broadcast', event: 'chat', payload: { type: 'sync_history', messages: list } });
+        } catch (e) {}
+      }
+      return;
+    }
+
+    if (payload.type === 'sync_history' && Array.isArray(payload.messages)) {
+      payload.messages.forEach(m => addMessageIdempotent(orderId, m, false));
+      if (activeChat && activeChat.orderId === orderId) renderChatMessages();
+    }
+  }
+
+  function ensureChatChannel(orderId, role) {
+    if (!supabaseClient) return null;
+    const existing = chatChannels.get(orderId);
+    if (existing) {
+      existing.role = role;
+      return existing;
+    }
+    const entry = { ch: null, role, ready: false };
+    try {
+      entry.ch = supabaseClient.channel('cleanme-chat-' + orderId, { config: { broadcast: { self: false } } });
+      entry.ch.on('broadcast', { event: 'chat' }, ({ payload }) => handleChatBroadcast(orderId, payload));
+      entry.ch.subscribe((status) => {
+        entry.ready = (status === 'SUBSCRIBED');
+        if (entry.ready) {
+          try { entry.ch.send({ type: 'broadcast', event: 'chat', payload: { type: 'sync_request' } }); } catch (e) {}
+        }
+        updateChatStatusDot();
+      });
+    } catch (e) {
+      return null;
+    }
+    chatChannels.set(orderId, entry);
+    return entry;
+  }
+
+  function wantedChatChannels() {
+    const want = new Map();
+    if (typeof liveTrackingState !== 'undefined' && liveTrackingState && liveTrackingState.orderId) {
+      want.set(liveTrackingState.orderId, 'customer');
+    }
+    if (typeof orders !== 'undefined' && Array.isArray(orders)) {
+      if (sessionRole === 'Cleaner' && sessionCleanerId) {
+        orders.filter(o => o.status === 'Active' && o.cleanerId === sessionCleanerId)
+          .forEach(o => want.set(o.id, 'cleaner'));
+      } else if (sessionRole === 'User' && sessionUserName) {
+        orders.filter(o => o.status === 'Active' && o.customerName === sessionUserName)
+          .forEach(o => { if (!want.has(o.id)) want.set(o.id, 'customer'); });
+      }
+    }
+    if (activeChat && activeChat.orderId && !want.has(activeChat.orderId)) {
+      want.set(activeChat.orderId, activeChat.role);
+    }
+    return want;
+  }
+
+  function syncChatChannels() {
+    if (!supabaseClient) return;
+    const want = wantedChatChannels();
+    want.forEach((role, orderId) => ensureChatChannel(orderId, role));
+    chatChannels.forEach((entry, orderId) => {
+      if (!want.has(orderId) && !(activeChat && activeChat.orderId === orderId)) {
+        try { supabaseClient.removeChannel(entry.ch); } catch (e) {}
+        chatChannels.delete(orderId);
+      }
+    });
+    updateUnreadBadges();
+    updateChatStatusDot();
+  }
+
+  function updateChatStatusDot() {
+    const dot = document.getElementById('cmChatStatusDot');
+    if (!dot || !activeChat) return;
+    const entry = chatChannels.get(activeChat.orderId);
+    const live = Boolean(entry && entry.ready);
+    dot.className = 'w-2 h-2 rounded-full ' + (live ? 'bg-emerald-400' : 'bg-amber-300 animate-pulse');
+  }
+
+  function renderQuickReplies() {
+    const box = document.getElementById('cmChatQuickReplies');
+    if (!box || !activeChat) return;
+    const replies = activeChat.role === 'cleaner' ? QUICK_CLEANER : QUICK_CUSTOMER;
+    box.innerHTML = '';
+    replies.forEach(txt => {
+      const b = document.createElement('button');
+      b.type = 'button';
+      b.className = 'px-2.5 py-1 rounded-full border border-blue-200 bg-brand-light/70 hover:border-brand text-[11px] font-bold text-slate-800 whitespace-nowrap shrink-0 transition';
+      b.textContent = txt;
+      b.onclick = () => sendChatText(txt);
+      box.appendChild(b);
+    });
+  }
+
+  function renderChatMessages() {
+    const box = document.getElementById('cmChatMessages');
+    if (!box || !activeChat) return;
+    const list = loadLocalHistory(activeChat.orderId);
+    box.innerHTML = '';
+
+    if (!list.length) {
+      const empty = document.createElement('div');
+      empty.className = 'text-center text-xs text-slate-400 py-10 px-4';
+      empty.textContent = `Start chatting with ${activeChat.peerName}. Messages are delivered live.`;
+      box.appendChild(empty);
+      return;
+    }
+
+    list.forEach(m => {
+      const isMine = m.senderRole === activeChat.role;
+      const row = document.createElement('div');
+      row.className = 'flex flex-col ' + (isMine ? 'items-end' : 'items-start');
+
+      const meta = document.createElement('div');
+      meta.className = 'text-[10px] font-semibold text-slate-400 mb-0.5 px-1';
+      meta.textContent = (isMine ? 'You' : m.senderName) + (m.createdAt ? ' • ' + formatChatTime(m.createdAt) : '');
+
+      const bubble = document.createElement('div');
+      bubble.className = 'cm-msg-bubble px-3.5 py-2 text-sm shadow-sm ' + (
+        isMine
+          ? 'bg-brand text-white rounded-2xl rounded-br-sm'
+          : 'bg-white text-slate-900 border border-slate-200 rounded-2xl rounded-bl-sm'
+      );
+      bubble.textContent = m.text;
+
+      row.appendChild(meta);
+      row.appendChild(bubble);
+      box.appendChild(row);
+    });
+
+    box.scrollTop = box.scrollHeight;
+  }
+
+  async function sendChatText(rawText) {
+    if (!activeChat) return;
+    const text = String(rawText || '').trim();
+    if (!text) return;
+
+    const { orderId, role } = activeChat;
+    const msg = {
+      id: 'm_' + Date.now().toString(36) + '_' + Math.random().toString(36).slice(2, 7),
+      orderId,
+      senderRole: role,
+      senderName: mySenderName(role, orderId),
+      text: text.slice(0, 600),
+      createdAt: new Date().toISOString()
+    };
+
+    // Optimistic local append
+    addMessageIdempotent(orderId, msg, false);
+
+    // Ensure channel exists and broadcast live
+    const entry = ensureChatChannel(orderId, role);
+    if (entry) {
+      for (let i = 0; i < 25 && !entry.ready; i++) await new Promise(r => setTimeout(r, 80));
+      if (entry.ch) {
+        try {
+          await entry.ch.send({ type: 'broadcast', event: 'chat', payload: { type: 'msg', message: msg } });
+        } catch (e) {}
+      }
+    }
+
+    // Best-effort persistence in optional order_messages table
+    saveMessageToDb(orderId, msg);
+  }
+
+  window.openOrderChat = function (orderId, role, peerName) {
+    const cleanOrderId = String(orderId || '').trim();
+    if (!cleanOrderId) return;
+    const resolvedRole = role === 'cleaner' ? 'cleaner' : 'customer';
+    const order = typeof orders !== 'undefined' ? orders.find(o => o.id === cleanOrderId) : null;
+    const resolvedPeer = safeText(peerName || (
+      resolvedRole === 'cleaner'
+        ? (order && order.customerName) || 'Customer'
+        : (order && order.cleanerName) || 'Cleaner'
+    ));
+
+    activeChat = { orderId: cleanOrderId, role: resolvedRole, peerName: resolvedPeer };
+    chatUnread.set(cleanOrderId, 0);
+    updateUnreadBadges();
+
+    const overlay = document.getElementById('cmChatOverlay');
+    const nameEl = document.getElementById('cmChatPeerName');
+    const metaEl = document.getElementById('cmChatOrderMeta');
+    const avatarEl = document.getElementById('cmChatAvatar');
+    if (nameEl) nameEl.textContent = resolvedPeer;
+    if (metaEl) metaEl.textContent = `${cleanOrderId} • Live chat`;
+    if (avatarEl) avatarEl.textContent = (resolvedPeer || '?').charAt(0).toUpperCase();
+    if (overlay) overlay.classList.remove('hidden');
+
+    ensureChatChannel(cleanOrderId, resolvedRole);
+    loadHistoryFromDb(cleanOrderId);
+    renderQuickReplies();
+    renderChatMessages();
+    updateChatStatusDot();
+    setTimeout(() => document.getElementById('cmChatInput')?.focus(), 80);
+  };
+
+  window.cleanerMessageCustomer = function (orderId) {
+    const o = typeof orders !== 'undefined' ? orders.find(x => x.id === orderId) : null;
+    if (!o) return;
+    window.openOrderChat(orderId, 'cleaner', o.customerName || 'Customer');
+  };
+
+  window.openChatFromOrder = function (orderId) {
+    const o = typeof orders !== 'undefined' ? orders.find(x => x.id === orderId) : null;
+    if (!o) return;
+    const isCleaner = sessionRole === 'Cleaner' && o.cleanerId === sessionCleanerId;
+    window.openOrderChat(
+      orderId,
+      isCleaner ? 'cleaner' : 'customer',
+      isCleaner ? (o.customerName || 'Customer') : (o.cleanerName || 'Cleaner')
+    );
+  };
+
+  window.closeOrderChat = function () {
+    activeChat = null;
+    const overlay = document.getElementById('cmChatOverlay');
+    if (overlay) overlay.classList.add('hidden');
+  };
+
+  window.submitOrderChatMessage = function (e) {
+    e.preventDefault();
+    const input = document.getElementById('cmChatInput');
+    if (!input) return;
+    const text = input.value;
+    input.value = '';
+    sendChatText(text);
+    input.focus();
+  };
+
+  window.cmChatCallPeer = function () {
+    if (!activeChat) return;
+    if (activeChat.role === 'cleaner' && typeof cleanerCallCustomer === 'function') {
+      cleanerCallCustomer(activeChat.orderId);
+    } else if (typeof customerCallCleaner === 'function') {
+      customerCallCleaner();
+    }
+  };
+
+  // Re-apply unread badges after Orders Log / Admin Panel re-render
+  setInterval(() => {
+    syncChatChannels();
+    updateUnreadBadges();
+  }, 2500);
+})();
 </script>
 
 </body>
