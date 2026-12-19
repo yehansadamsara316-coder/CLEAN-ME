@@ -6410,6 +6410,21 @@ footer { border-top: 3px solid #f5c451 !important; }
   }
 </style>
 
+<style id="cmAdPromoStyle">
+  .cm-ad-slide, .cm-ad-promo { animation: cmAdIn .45s ease both; }
+  @keyframes cmAdIn { from { opacity: 0; transform: translateX(26px); } to { opacity: 1; transform: none; } }
+  .cm-ad-promo-icon {
+    width: 118px; height: 118px; border-radius: 9999px; display: flex; align-items: center; justify-content: center;
+    font-size: 46px; color: #f5c451; background: linear-gradient(135deg, #14532d, #082f1d);
+    border: 4px solid #fff; box-shadow: 0 10px 24px rgba(8,47,29,.3), 0 0 0 3px rgba(245,196,81,.7);
+  }
+  .cm-ad-promo-tag {
+    display: inline-flex; align-items: center; gap: 5px; padding: 4px 10px; border-radius: 9999px;
+    background: #f5c451; color: #0f172a; font-weight: 800; font-size: 11px; letter-spacing: .06em; text-transform: uppercase;
+  }
+  @media (max-width: 639px) { .cm-ad-promo-icon { width: 80px; height: 80px; font-size: 32px; } }
+</style>
+
 <script>
 (() => {
   let adIndex = 0;
@@ -6417,6 +6432,80 @@ footer { border-top: 3px solid #f5c451 !important; }
   let adPaused = false;
   let lastAdKey = '';
   let touchStartX = null;
+  let lastSlideH = 0;
+
+  // Small promo ads that scroll together with the featured cleaner ad
+  const AD_PROMOS = [
+    { tag: '🇱🇰 No. 1 in Sri Lanka', title: "Sri Lanka's #1 Cleaning App", sub: 'Book trusted, police-cleared cleaners near you in just a few taps.', icon: 'fa-trophy', cta: 'Book a Cleaner', action: 'map' },
+    { tag: 'Safe & Verified', title: 'Police-Cleared Cleaners', sub: 'Every CleanMe cleaner is verified, so your home and family stay safe.', icon: 'fa-shield-halved', cta: 'See Cleaners', action: 'map' },
+    { tag: 'Live • Fast • Nearby', title: 'Live Cleaner Radar', sub: 'See cleaners live on the map and book the one closest to you.', icon: 'fa-satellite-dish', cta: 'Open Live Map', action: 'map' },
+    { tag: 'Simple Pricing', title: 'Only Rs. 100 per Foot', sub: 'Clear, fair pricing. Pay by cash or card, no hidden charges.', icon: 'fa-ruler', cta: 'Book Now', action: 'map' },
+    { tag: '🎄 Christmas Special', title: 'Make Your Home Sparkle', sub: 'Get your home sparkling clean for the Christmas holidays.', icon: 'fa-tree', cta: 'Book a Cleaner', action: 'map' },
+    { tag: 'Earn With Us', title: 'Become a CleanMe Cleaner', sub: 'Register for just Rs. 250 and keep 80% of every order.', icon: 'fa-user-plus', cta: 'Register Now', action: 'register' }
+  ];
+
+  function buildSlides(featured) {
+    return featured.map(c => ({ type: 'cleaner', c })).concat(AD_PROMOS.map(p => ({ type: 'promo', p })));
+  }
+  function getSlides() { return buildSlides(getFeaturedEliteCleaners()); }
+
+  window.__cmAdAction = function (a) {
+    if (a === 'register') { if (typeof navigateTo === 'function') navigateTo('register'); return; }
+    const m = document.getElementById('sriLankaLeafletMap');
+    if (m) m.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+
+  function adArrows() {
+    return `
+      <button type="button" class="cm-ad-arrow left" onclick="featuredAdStep(-1)" aria-label="Previous ad">
+        <i class="fa-solid fa-chevron-left text-[11px] sm:text-xs"></i>
+      </button>
+      <button type="button" class="cm-ad-arrow right" onclick="featuredAdStep(1)" aria-label="Next ad">
+        <i class="fa-solid fa-chevron-right text-[11px] sm:text-xs"></i>
+      </button>`;
+  }
+  function adDots(slides) {
+    return `<div class="relative z-[3] flex items-center justify-center gap-1.5 mt-4">
+      ${slides.map((_, idx) => `<button type="button" class="cm-ad-dot ${idx === adIndex ? 'active' : ''}" onclick="featuredAdGoTo(${idx})" aria-label="Show ad ${idx + 1}"></button>`).join('')}
+    </div>`;
+  }
+
+  function renderPromoSlide(wrap, p, slides, forceRender) {
+    const key = 'promo|' + adIndex + '|' + slides.length;
+    if (!forceRender && key === lastAdKey && !wrap.classList.contains('hidden')) return;
+    lastAdKey = key;
+    const minH = lastSlideH ? `min-height:${Math.min(lastSlideH, 380)}px;` : 'min-height:240px;';
+    wrap.classList.remove('hidden');
+    wrap.innerHTML = `
+      <div class="cm-ad-banner px-9 sm:px-14 py-5 sm:py-7" style="${minH}display:flex;flex-direction:column;justify-content:center"
+           onmouseenter="window.__cmAdPause(true)" onmouseleave="window.__cmAdPause(false)"
+           ontouchstart="window.__cmAdTouchStart(event)" ontouchend="window.__cmAdTouchEnd(event)">
+        <span class="cm-ad-sparkle gold text-base sm:text-lg" style="top:12px;left:14%">✦</span>
+        <span class="cm-ad-sparkle hide-sm text-sm sm:text-base" style="top:22px;left:46%">✦</span>
+        <span class="cm-ad-sparkle pine hide-sm text-xl sm:text-2xl" style="bottom:14px;left:38%">❄</span>
+        <span class="cm-ad-sparkle gold text-base sm:text-lg" style="top:14px;right:12%">✦</span>
+        ${adArrows()}
+        <div class="cm-ad-promo relative z-[2] flex flex-col-reverse md:flex-row items-center justify-between gap-4 sm:gap-6 md:gap-8">
+          <div class="flex-1 w-full min-w-0 text-center md:text-left space-y-2.5">
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-1.5 sm:gap-2">
+              <span class="cm-ad-brand-pill">CLEAN<span>ME</span>.LK</span>
+              <span class="cm-ad-promo-tag">${p.tag}</span>
+            </div>
+            <h2 class="cm-ad-title font-extrabold text-slate-900"><span class="text-brand">${p.title}</span></h2>
+            <div class="h-1 w-24 sm:w-36 rounded-full mx-auto md:mx-0" style="background:linear-gradient(90deg,#14532d,#2563EB,#f5c451)"></div>
+            <p class="text-xs sm:text-sm text-slate-700 font-medium max-w-xl mx-auto md:mx-0">${p.sub}</p>
+            <div class="pt-1">
+              <button type="button" onclick="__cmAdAction('${p.action}')" class="px-4 sm:px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs sm:text-sm font-extrabold shadow-md transition inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-bolt"></i> ${p.cta}
+              </button>
+            </div>
+          </div>
+          <div class="shrink-0"><div class="cm-ad-promo-icon"><i class="fa-solid ${p.icon}"></i></div></div>
+        </div>
+        ${adDots(slides)}
+      </div>`;
+    startAutoSlide(slides.length);
+  }
 
   function getFeaturedEliteCleaners() {
     if (typeof cleaners === 'undefined' || !Array.isArray(cleaners)) return [];
@@ -6432,24 +6521,24 @@ footer { border-top: 3px solid #f5c451 !important; }
     if (count <= 1) return;
     adTimer = setInterval(() => {
       if (adPaused) return;
-      const featured = getFeaturedEliteCleaners();
-      if (featured.length <= 1) return;
-      adIndex = (adIndex + 1) % featured.length;
+      const slides = getSlides();
+      if (slides.length <= 1) return;
+      adIndex = (adIndex + 1) % slides.length;
       renderFeaturedCleanerBanner(true);
     }, 6000);
   }
 
   window.featuredAdStep = function (delta) {
-    const featured = getFeaturedEliteCleaners();
-    if (!featured.length) return;
-    adIndex = (adIndex + delta + featured.length) % featured.length;
+    const slides = getSlides();
+    if (!slides.length) return;
+    adIndex = (adIndex + delta + slides.length) % slides.length;
     renderFeaturedCleanerBanner(true);
   };
 
   window.featuredAdGoTo = function (idx) {
-    const featured = getFeaturedEliteCleaners();
-    if (!featured.length) return;
-    adIndex = Math.max(0, Math.min(featured.length - 1, idx));
+    const slides = getSlides();
+    if (!slides.length) return;
+    adIndex = Math.max(0, Math.min(slides.length - 1, idx));
     renderFeaturedCleanerBanner(true);
   };
 
@@ -6491,7 +6580,8 @@ footer { border-top: 3px solid #f5c451 !important; }
     if (!wrap) return;
 
     const featured = getFeaturedEliteCleaners();
-    if (!featured.length) {
+    const slides = buildSlides(featured);
+    if (!slides.length) {
       wrap.classList.add('hidden');
       wrap.innerHTML = '';
       lastAdKey = '';
@@ -6499,15 +6589,17 @@ footer { border-top: 3px solid #f5c451 !important; }
       return;
     }
 
-    if (adIndex >= featured.length) adIndex = 0;
-    const c = featured[adIndex];
+    if (adIndex >= slides.length) adIndex = 0;
+    const cur = slides[adIndex];
+    if (cur.type === 'promo') { renderPromoSlide(wrap, cur.p, slides, forceRender); return; }
+    const c = cur.c;
     const p = typeof getProfile === 'function' ? getProfile(c.id) : { avatar: '', bio: '' };
     const r = typeof cleanerRankInfo === 'function' ? cleanerRankInfo(c.id) : { rank: 1, title: 'Elite Cleaner', st: { jobs: 0, km: 0, hours: 0, rating: 0, ratingCount: 0 } };
     const st = r.st || { jobs: 0, km: 0, hours: 0, rating: 0, ratingCount: 0 };
     const achs = cleanerAchievements(c.id);
     const isFree = c.status === 'Free' && typeof clearanceState === 'function' && clearanceState(c.id) === 'Cleared';
 
-    const stateKey = featured.map(x => x.id).join(',') + '|' + adIndex + '|' + c.status + '|' + st.jobs + '|' + st.ratingCount + '|' + (p.avatar ? '1' : '0');
+    const stateKey = featured.map(x => x.id).join(',') + '|' + slides.length + '|' + adIndex + '|' + c.status + '|' + st.jobs + '|' + st.ratingCount + '|' + (p.avatar ? '1' : '0');
     if (!forceRender && stateKey === lastAdKey && !wrap.classList.contains('hidden')) return;
     lastAdKey = stateKey;
 
@@ -6522,7 +6614,7 @@ footer { border-top: 3px solid #f5c451 !important; }
       ? `<img src="${p.avatar}" alt="${safeName}" />`
       : `<span>${initial}</span>`;
     const ratingStr = st.ratingCount ? `${st.rating.toFixed(1)} (${st.ratingCount})` : 'Top Rated';
-    const hasArrows = featured.length > 1;
+    const hasArrows = slides.length > 1;
     const padCls = hasArrows ? 'px-9 sm:px-14 py-5 sm:py-7' : 'px-4 sm:px-8 lg:px-10 py-5 sm:py-7';
 
     wrap.classList.remove('hidden');
@@ -6612,17 +6704,56 @@ footer { border-top: 3px solid #f5c451 !important; }
 
         ${hasArrows ? `
           <div class="relative z-[3] flex items-center justify-center gap-1.5 mt-4">
-            ${featured.map((_, idx) => `<button type="button" class="cm-ad-dot ${idx === adIndex ? 'active' : ''}" onclick="featuredAdGoTo(${idx})" aria-label="Show featured cleaner ${idx + 1}"></button>`).join('')}
+            ${slides.map((_, idx) => `<button type="button" class="cm-ad-dot ${idx === adIndex ? 'active' : ''}" onclick="featuredAdGoTo(${idx})" aria-label="Show featured cleaner ${idx + 1}"></button>`).join('')}
           </div>
         ` : ''}
       </div>
     `;
 
-    startAutoSlide(featured.length);
+    try { const b = wrap.firstElementChild; if (b && b.offsetHeight > 0) lastSlideH = b.offsetHeight; } catch (e) {}
+    startAutoSlide(slides.length);
   };
 
   window.__cmAdPause = function (v) { adPaused = Boolean(v); };
   window.addEventListener('load', () => setTimeout(() => renderFeaturedCleanerBanner(true), 400));
+})();
+</script>
+
+<!-- FIXED HEADER (no blur) — delete this block to go back to the old sticky header -->
+<style id="glassHeaderStyle">
+  /* fixed to the top, always visible */
+  body > header, body > header.sticky {
+    position: fixed !important; top: 0; left: 0; right: 0; width: 100%; z-index: 60;
+  }
+  /* keep page content from hiding under the fixed bar (height is measured by the script below) */
+  body { padding-top: var(--cm-header-h, 80px) !important; }
+
+  /* solid Christmas gradient, no blur */
+  body > header > div {
+    background: linear-gradient(110deg, #082f1d 0%, #14532d 58%, #7f1d1d 100%) !important;
+    -webkit-backdrop-filter: none !important;
+    backdrop-filter: none !important;
+    border: 1px solid rgba(245,196,81,.35) !important;
+    box-shadow: 0 8px 28px rgba(8,47,29,.28);
+  }
+</style>
+<script>
+(function () {
+  var h = document.querySelector('body > header');
+  if (!h) return;
+  var fixedH = 0;
+  function fit() {
+    // measure only in the normal (non-shrunk) state so the page doesn't jump
+    if (h.classList.contains('cm-mini') && fixedH) return;
+    var v = h.offsetHeight;
+    if (v > 0) { fixedH = v; document.documentElement.style.setProperty('--cm-header-h', v + 'px'); }
+  }
+  function onScroll() { document.body.classList.toggle('cm-scrolled', (window.scrollY || document.documentElement.scrollTop) > 8); }
+  window.addEventListener('resize', function () { fixedH = 0; fit(); });
+  window.addEventListener('load', fit);
+  window.addEventListener('scroll', onScroll, { passive: true });
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+  fit(); onScroll();
 })();
 </script>
 
