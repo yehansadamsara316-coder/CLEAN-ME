@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Create My Account — MyCloud</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#f5f5f7;--card:#fff;--line:#d2d2d7;--text:#1d1d1f;--dim:#6e6e73;--blue:#0071e3;--blue2:#0077ed;--danger:#ff3b30}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;font-family:Inter,system-ui,-apple-system,sans-serif;background:radial-gradient(1000px 500px at 50% -10%,#dbeafe,transparent),var(--bg);color:var(--text)}
+.wrap{max-width:440px;margin:0 auto;padding:40px 18px 60px}
+.card{background:var(--card);border-radius:18px;padding:28px 24px;border:1px solid rgba(0,0,0,.06);box-shadow:0 4px 24px rgba(0,0,0,.08)}
+.cloud{width:48px;height:48px;border-radius:14px;background:linear-gradient(145deg,#5ac8fa,#0071e3);display:flex;align-items:center;justify-content:center;color:#fff;font-size:22px;margin-bottom:12px;box-shadow:0 6px 16px rgba(0,113,227,.35)}
+h1{margin:0;font-size:26px;font-weight:700;letter-spacing:-.02em}
+h1 span{color:var(--blue)}
+p{color:var(--dim);font-size:13.5px;line-height:1.5;margin:8px 0 18px}
+label{display:block;font-size:12px;font-weight:600;color:var(--dim);margin:12px 0 5px}
+input{width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:#fafafa;font-size:14px;outline:0}
+input:focus{border-color:var(--blue);background:#fff;box-shadow:0 0 0 3px rgba(0,113,227,.15)}
+.mailrow{display:flex;align-items:center;gap:0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#fafafa}
+.mailrow input{border:0;border-radius:0;flex:1;background:transparent}
+.mailrow span{padding:0 12px;font-size:13px;font-weight:600;color:var(--dim);background:#f0f0f2;height:42px;display:flex;align-items:center;border-left:1px solid var(--line)}
+.btn{margin-top:18px;width:100%;padding:12px;border:0;border-radius:999px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+.btn:hover{background:var(--blue2)}
+.link{display:block;text-align:center;margin-top:14px;font-size:13px;color:var(--blue);text-decoration:none;font-weight:600}
+#err{color:var(--danger);font-size:13px;min-height:18px;margin-top:10px}
+.hint{font-size:11.5px;color:var(--dim);margin-top:6px}
+.okbox{display:none;margin-top:14px;padding:14px;border-radius:12px;background:#ecfdf5;border:1px solid #a7f3d0;color:#065f46;font-size:13px;line-height:1.5}
+.okbox.show{display:block}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="card">
+    <div class="cloud"><i class="fa-solid fa-cloud"></i></div>
+    <h1>Create my <span>account</span></h1>
+    <p>Get a free <strong>@mycloud.lk</strong> mailbox (like iCloud Mail). Platform emails for your account show up in <strong>MyCloud Mail</strong>.</p>
+
+    <form onsubmit="createAccount(event)">
+      <label for="name">Full name</label>
+      <input id="name" required placeholder="e.g. Kavindu Silva" autocomplete="name">
+
+      <label for="user">Choose email</label>
+      <div class="mailrow">
+        <input id="user" required pattern="[A-Za-z0-9._-]{3,30}" placeholder="yourname" autocomplete="off">
+        <span>@mycloud.lk</span>
+      </div>
+      <div class="hint">Letters, numbers, dots, _ or - (3–30 chars)</div>
+
+      <label for="pw">Password</label>
+      <input id="pw" type="password" required minlength="8" placeholder="At least 8 characters" autocomplete="new-password">
+
+      <label for="pw2">Confirm password</label>
+      <input id="pw2" type="password" required minlength="8" placeholder="Repeat password" autocomplete="new-password">
+
+      <button class="btn" type="submit">Create MyCloud account</button>
+      <div id="err"></div>
+    </form>
+
+    <div class="okbox" id="okbox"></div>
+    <a class="link" href="mycloud-mail.html">Already have an account? Sign in</a>
+    <a class="link" href="register.html" style="color:var(--dim);font-weight:500">Cleaner registration →</a>
+  </div>
+</div>
+
+<script>
+const DEFAULT_URL = 'https://ijpbugqhkbxgsirptdbh.supabase.co';
+const DEFAULT_KEY = 'sb_publishable_IdRv3VZ_n0ACSQGgGi2RhQ_nyIHSv6E';
+let sb = null;
+try {
+  const s = JSON.parse(localStorage.getItem('cleanme_db_settings_v1') || '{}');
+  sb = window.supabase.createClient(s.url || DEFAULT_URL, s.key || DEFAULT_KEY);
+} catch (e) {
+  try { sb = window.supabase.createClient(DEFAULT_URL, DEFAULT_KEY); } catch (_) {}
+}
+
+async function createAccount(e) {
+  e.preventDefault();
+  const err = document.getElementById('err');
+  err.textContent = '';
+  const name = document.getElementById('name').value.trim();
+  const user = document.getElementById('user').value.trim().toLowerCase();
+  const pw = document.getElementById('pw').value;
+  const pw2 = document.getElementById('pw2').value;
+  if (!/^[a-z0-9._-]{3,30}$/.test(user)) { err.textContent = 'Invalid username for email.'; return; }
+  if (pw.length < 8) { err.textContent = 'Password must be at least 8 characters.'; return; }
+  if (pw !== pw2) { err.textContent = 'Passwords do not match.'; return; }
+  const email = user + '@mycloud.lk';
+
+  let accounts = {};
+  try { accounts = JSON.parse(localStorage.getItem('mycloud_accounts_v1') || '{}'); } catch (_) {}
+  if (accounts[email]) { err.textContent = 'That MyCloud address is already taken.'; return; }
+
+  // remote check
+  if (sb) {
+    try {
+      const { data } = await sb.from('mycloud_accounts').select('email').eq('email', email).maybeSingle();
+      if (data) { err.textContent = 'That MyCloud address is already taken.'; return; }
+    } catch (_) {}
+  }
+
+  const acct = { id: 'acc_' + Date.now().toString(36), email, name, pass: pw, createdAt: new Date().toISOString() };
+  accounts[email] = acct;
+  localStorage.setItem('mycloud_accounts_v1', JSON.stringify(accounts));
+
+  if (sb) {
+    try {
+      await sb.from('mycloud_accounts').upsert({
+        id: acct.id, email, name, password_plain: pw, created_at: acct.createdAt
+      });
+    } catch (_) {}
+  }
+
+  // seed welcome mail
+  const welcome = {
+    id: 'm_' + Date.now().toString(36),
+    folder: 'inbox',
+    from: 'welcome@mycloud.lk',
+    to: email,
+    subject: 'Welcome to MyCloud Mail',
+    body: `Hi ${name},\n\nYour mailbox ${email} is ready.\n\nSign in at MyCloud Mail to read messages linked to your CleanMe activity.\n\n— MyCloud Team`,
+    starred: true,
+    unread: true,
+    createdAt: new Date().toISOString()
+  };
+  try {
+    const all = JSON.parse(localStorage.getItem('mycloud_mail_v1') || '{}');
+    all[email] = [welcome];
+    localStorage.setItem('mycloud_mail_v1', JSON.stringify(all));
+  } catch (_) {}
+  if (sb) {
+    try {
+      await sb.from('mycloud_messages').upsert({
+        id: welcome.id, mailbox: email, folder: 'inbox', from_addr: welcome.from, to_addr: welcome.to,
+        subject: welcome.subject, body: welcome.body, starred: true, unread: true, created_at: welcome.createdAt
+      });
+    } catch (_) {}
+  }
+
+  localStorage.setItem('mycloud_session_v1', JSON.stringify({ email, name, id: acct.id }));
+  const box = document.getElementById('okbox');
+  box.classList.add('show');
+  box.innerHTML = `<strong>Account created!</strong><br>Email: <code>${email}</code><br><a href="mycloud-mail.html" style="color:#047857;font-weight:700">Open MyCloud Mail →</a>`;
+  setTimeout(() => { location.href = 'mycloud-mail.html'; }, 900);
+}
+</script>
+</body>
+</html>

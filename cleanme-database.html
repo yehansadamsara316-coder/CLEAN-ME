@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CLEAN ME - Table Editor + SQL</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#171717;--panel:#1c1c1c;--line:#2e2e2e;--text:#ededed;--dim:#898989;--green:#3ecf8e;--red:#e5484d;--hover:#242424;--blue:#3b82f6;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;font-size:13px;overflow:hidden}
+.hidden{display:none!important}
+button,input,select,textarea{font-family:inherit}
+#login{height:100%;display:flex;align-items:center;justify-content:center;padding:20px}
+.lbox{width:100%;max-width:340px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:24px}
+.lbox h1{margin:0 0 4px;font-size:22px}.lbox h1 b{color:var(--green)}
+.lbox p{margin:0 0 16px;color:var(--dim)}
+.lbox label{display:block;font-size:12px;color:var(--dim);margin:12px 0 4px}
+.lbox input,.modal input,.modal select,.modal textarea{width:100%;padding:9px 11px;border-radius:7px;border:1px solid var(--line);background:#232323;color:var(--text);font-size:13px;outline:0}
+.lbox input:focus,.modal input:focus,.modal select:focus,.modal textarea:focus{border-color:var(--green)}
+.lbox button[type=submit]{margin-top:16px;width:100%;padding:10px;border:0;border-radius:7px;background:var(--green);color:#06281a;font-weight:700;cursor:pointer}
+#lerr{margin-top:10px;color:var(--red);min-height:16px}
+#app{height:100vh;height:100dvh;display:flex;flex-direction:column}
+.top{height:50px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;padding:0 16px;background:var(--panel);flex:none}
+.logo{font-weight:800;font-size:16px;letter-spacing:.3px;display:flex;align-items:center;gap:8px}
+.logo i{color:var(--green)}
+.crumb{color:var(--dim);display:flex;align-items:center;gap:8px}
+.badge{font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;border:1px solid #6b4a12;color:#e6a23c;letter-spacing:.04em}
+.sp{flex:1}
+.top button{background:none;border:1px solid var(--line);color:var(--text);padding:6px 11px;border-radius:7px;cursor:pointer}
+.top button:hover{background:var(--hover)}
+.body{flex:1;display:flex;min-height:0}
+.side{width:260px;border-right:1px solid var(--line);background:var(--panel);display:flex;flex-direction:column;flex:none}
+.side h2{margin:0;padding:14px 16px 10px;font-size:13px;font-weight:600}
+.pad{padding:0 12px}
+.sel{width:100%;padding:8px 10px;border:1px solid var(--line);border-radius:7px;background:#232323;color:var(--dim);margin-bottom:8px}
+.ts{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:7px;background:#232323;padding:7px 10px;color:var(--dim);margin:0 0 8px}
+.ts input{flex:1;border:0;background:none;outline:0;color:var(--text);font-size:13px;min-width:0}
+.tl{flex:1;overflow-y:auto;padding:4px 8px}
+.ti{display:flex;align-items:center;gap:9px;width:100%;text-align:left;background:none;border:0;color:var(--text);padding:8px 10px;border-radius:7px;cursor:pointer}
+.ti i{color:var(--dim);width:16px;text-align:center}
+.ti:hover{background:var(--hover)}.ti.on{background:#2a2a2a}
+.ti .tag{margin-left:auto;font-size:10px;color:#e6a23c;border:1px solid #6b4a12;border-radius:5px;padding:1px 6px}
+.side-actions{padding:10px 12px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:8px}
+.side-actions button{width:100%;display:flex;align-items:center;justify-content:center;gap:8px;padding:9px 10px;border-radius:8px;border:1px solid var(--line);background:#232323;color:var(--text);cursor:pointer;font-weight:600}
+.side-actions button.pri{background:var(--green);border-color:var(--green);color:#06281a}
+.side-actions button:hover{filter:brightness(1.08)}
+.main{flex:1;display:flex;flex-direction:column;min-width:0}
+.modebar{display:flex;border-bottom:1px solid var(--line);background:var(--panel);flex:none}
+.modebtn{padding:11px 18px;border:0;background:none;color:var(--dim);cursor:pointer;font-weight:600;border-bottom:2px solid transparent}
+.modebtn.on{color:var(--text);border-bottom-color:var(--green);background:var(--bg)}
+.tabs{display:flex;border-bottom:1px solid var(--line);background:var(--panel);overflow-x:auto;flex:none}
+.tab{display:flex;align-items:center;gap:9px;padding:11px 16px;border-right:1px solid var(--line);color:var(--dim);cursor:pointer;white-space:nowrap;border-bottom:2px solid transparent}
+.tab.on{color:var(--text);background:var(--bg);border-bottom-color:var(--green)}
+.tab .x{opacity:.5;font-size:11px;background:none;border:0;color:inherit;cursor:pointer}
+.tab .x:hover{opacity:1}
+.tools{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex:none;flex-wrap:wrap}
+.tools .f{flex:1;min-width:160px;display:flex;align-items:center;gap:8px;color:var(--dim)}
+.tools .f input{flex:1;background:none;border:0;outline:0;color:var(--text);font-size:13px}
+.tb{display:inline-flex;align-items:center;gap:7px;padding:6px 11px;border:1px solid var(--line);border-radius:7px;background:#232323;color:var(--text);cursor:pointer}
+.tb:hover{background:#2c2c2c}
+.tb.del{background:var(--red);border-color:var(--red);color:#fff;font-weight:600}
+.tb.pri{background:var(--green);border-color:var(--green);color:#06281a;font-weight:700}
+.gridwrap{flex:1;overflow:auto;min-height:0}
+table{border-collapse:separate;border-spacing:0;min-width:100%}
+th,td{padding:0 14px;height:36px;border-bottom:1px solid var(--line);border-right:1px solid var(--line);white-space:nowrap;text-align:left;max-width:320px;overflow:hidden;text-overflow:ellipsis}
+th{position:sticky;top:0;background:var(--panel);z-index:2;font-weight:500;cursor:pointer;user-select:none}
+th .ty{color:var(--dim);font-weight:400;margin-left:6px}
+th.ck,td.ck{position:sticky;left:0;width:44px;min-width:44px;padding:0;text-align:center;background:var(--panel);z-index:3;cursor:default}
+td.ck{background:var(--bg);z-index:1}
+tr:hover td{background:var(--hover)}tr:hover td.ck{background:var(--hover)}
+tr.sel td{background:#1d2a24}tr.sel td.ck{background:#1d2a24}
+td .th{width:22px;height:22px;border-radius:50%;object-fit:cover;vertical-align:middle;margin-right:6px}
+td .nul{color:#5a5a5a}
+input[type=checkbox]{accent-color:var(--green);width:15px;height:15px;cursor:pointer}
+.empty{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--dim);gap:8px;padding:30px;text-align:center}
+.empty b{color:var(--text);font-weight:500}
+.foot{display:flex;align-items:center;gap:12px;padding:8px 12px;border-top:1px solid var(--line);background:var(--panel);flex:none;flex-wrap:wrap;color:var(--dim)}
+.foot select,.foot input{background:#232323;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:5px 8px;font-size:13px}
+.foot input{width:54px}
+.foot button{background:#232323;border:1px solid var(--line);color:var(--text);border-radius:7px;padding:5px 9px;cursor:pointer}
+.foot button:disabled{opacity:.4;cursor:default}
+.status{margin-left:auto;display:flex;align-items:center;gap:6px}
+.dot{width:8px;height:8px;border-radius:50%;background:#898989}.dot.ok{background:var(--green)}.dot.err{background:var(--red)}
+
+/* SQL panel */
+#sqlPanel{flex:1;display:flex;flex-direction:column;min-height:0}
+.sqltools{display:flex;align-items:center;gap:8px;padding:8px 12px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+#sqlEditor{flex:1;min-height:180px;width:100%;resize:none;border:0;outline:0;padding:14px 16px;background:#121212;color:#e6edf3;font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:13px;line-height:1.5}
+#sqlResult{max-height:42%;overflow:auto;border-top:1px solid var(--line);background:#141414}
+#sqlMeta{padding:8px 12px;border-top:1px solid var(--line);color:var(--dim);font-size:12px;background:var(--panel)}
+.sqlhint{padding:10px 14px;color:var(--dim);font-size:12px;line-height:1.5;border-bottom:1px solid var(--line);background:#1a1a1a}
+.sqlhint code{background:#2a2a2a;padding:1px 6px;border-radius:4px;color:#9ae6b4}
+
+.mask{position:fixed;inset:0;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;z-index:30;padding:20px}
+.modal{width:100%;max-width:520px;background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:20px;max-height:90vh;overflow:auto}
+.modal.wide{max-width:640px}
+.modal h4{margin:0 0 6px;font-size:16px}.modal p{margin:0 0 12px;color:var(--dim);line-height:1.5}
+.modal .bt{display:flex;gap:8px;justify-content:flex-end;margin-top:14px;flex-wrap:wrap}
+.modal .bt button{padding:8px 14px;border-radius:7px;border:1px solid var(--line);background:#232323;color:var(--text);cursor:pointer;font-weight:600}
+.modal .bt .danger{background:var(--red);border-color:var(--red);color:#fff}
+.modal .bt .ok{background:var(--green);border-color:var(--green);color:#06281a}
+.cols{display:flex;flex-direction:column;gap:8px;margin:10px 0}
+.colrow{display:grid;grid-template-columns:1.2fr 1fr 70px 70px 32px;gap:6px;align-items:center}
+.colrow input,.colrow select{width:100%;padding:7px 8px;border-radius:6px;border:1px solid var(--line);background:#232323;color:var(--text);font-size:12px}
+.colrow button{background:none;border:0;color:var(--red);cursor:pointer;font-size:14px}
+.chk{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--dim)}
+#toast{position:fixed;left:50%;bottom:60px;transform:translateX(-50%);background:#2c2c2c;border:1px solid var(--line);padding:10px 16px;border-radius:9px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:40;max-width:90vw}
+#toast.show{opacity:1}
+@media(max-width:800px){.side{display:none}.crumb{display:none}.colrow{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="lbox" onsubmit="doLogin(event)">
+    <h1><b>CLEAN</b> ME</h1>
+    <p>Admin sign in — Table Editor + SQL</p>
+    <label for="em">Admin Email</label><input id="em" type="email" required autocomplete="off">
+    <label for="pw">Admin Password</label><input id="pw" type="password" required autocomplete="off">
+    <button type="submit">Sign in</button>
+    <div id="lerr"></div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <header class="top">
+    <div class="logo"><i class="fa-solid fa-broom"></i> CLEAN ME</div>
+    <div class="crumb"><span>/</span><span>main</span><span class="badge">PRODUCTION</span></div>
+    <div class="sp"></div>
+    <button type="button" onclick="setMode('sql')"><i class="fa-solid fa-terminal"></i> SQL</button>
+    <button type="button" onclick="openCreateTable()"><i class="fa-solid fa-plus"></i> New table</button>
+    <button type="button" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+  </header>
+  <div class="body">
+    <aside class="side">
+      <h2>Table Editor</h2>
+      <div class="pad">
+        <select class="sel" disabled><option>schema public</option></select>
+        <div class="ts"><i class="fa-solid fa-magnifying-glass"></i><input id="tsearch" placeholder="Search tables..." oninput="renderSide()" autocomplete="off"></div>
+      </div>
+      <div class="tl" id="tl"></div>
+      <div class="side-actions">
+        <button type="button" class="pri" onclick="openCreateTable()"><i class="fa-solid fa-plus"></i> Create table</button>
+        <button type="button" onclick="setMode('sql')"><i class="fa-solid fa-code"></i> SQL editor</button>
+        <button type="button" onclick="refreshTableList()"><i class="fa-solid fa-rotate"></i> Refresh tables</button>
+      </div>
+    </aside>
+    <section class="main">
+      <div class="modebar">
+        <button type="button" class="modebtn on" id="modeTables" onclick="setMode('tables')">Tables</button>
+        <button type="button" class="modebtn" id="modeSql" onclick="setMode('sql')">SQL</button>
+      </div>
+
+      <!-- TABLES MODE -->
+      <div id="tablesMode" style="flex:1;display:flex;flex-direction:column;min-height:0">
+        <div class="tabs" id="tabs"></div>
+        <div class="tools">
+          <div class="f"><i class="fa-solid fa-magnifying-glass"></i><input id="filter" placeholder="Filter by id, name, phone..." oninput="onFilter(this.value)" autocomplete="off"></div>
+          <button class="tb" id="sortbtn" type="button" onclick="clearSort()"><i class="fa-solid fa-arrow-down-short-wide"></i> <span id="sorttxt">Sort</span></button>
+          <button class="tb" type="button" onclick="reload()"><i class="fa-solid fa-rotate"></i> Refresh</button>
+          <button class="tb del hidden" id="delbtn" type="button" onclick="askDelete()"><i class="fa-solid fa-trash"></i> <span id="deltxt">Delete</span></button>
+        </div>
+        <div class="gridwrap" id="grid"></div>
+        <div class="foot">
+          <button type="button" id="prev" onclick="goPage(-1)"><i class="fa-solid fa-chevron-left"></i></button>
+          <span>Page</span><input id="pg" type="number" min="1" value="1" onchange="setPage(this.value)">
+          <span id="pof">of 1</span>
+          <button type="button" id="next" onclick="goPage(1)"><i class="fa-solid fa-chevron-right"></i></button>
+          <select id="psz" onchange="setSize(this.value)"><option value="50">50 rows</option><option value="100" selected>100 rows</option><option value="500">500 rows</option></select>
+          <span id="rc">0 records</span>
+          <span class="status"><span class="dot" id="dot"></span><span id="sync">Connecting…</span></span>
+        </div>
+      </div>
+
+      <!-- SQL MODE -->
+      <div id="sqlPanel" class="hidden">
+        <div class="sqlhint">
+          Run SQL against your Supabase project. First time: open Supabase SQL Editor and run the <button type="button" onclick="showSetupSql()" style="background:none;border:0;color:var(--green);cursor:pointer;font-weight:700;padding:0">admin_exec_sql setup</button>.
+          Then you can <code>CREATE TABLE</code>, <code>ALTER</code>, <code>SELECT</code>, etc. from here.
+        </div>
+        <div class="sqltools">
+          <button class="tb pri" type="button" onclick="runSql()"><i class="fa-solid fa-play"></i> Run SQL</button>
+          <button class="tb" type="button" onclick="fillSqlExample('select')"><i class="fa-solid fa-table"></i> SELECT sample</button>
+          <button class="tb" type="button" onclick="fillSqlExample('create')"><i class="fa-solid fa-plus"></i> CREATE sample</button>
+          <button class="tb" type="button" onclick="fillSqlExample('alter')"><i class="fa-solid fa-pen"></i> ALTER sample</button>
+          <button class="tb" type="button" onclick="$('sqlEditor').value=''"><i class="fa-solid fa-eraser"></i> Clear</button>
+        </div>
+        <textarea id="sqlEditor" spellcheck="false" placeholder="-- Write SQL here&#10;SELECT * FROM cleaners LIMIT 20;"></textarea>
+        <div id="sqlMeta">Ready</div>
+        <div id="sqlResult"></div>
+      </div>
+    </section>
+  </div>
+</div>
+
+<!-- delete modal -->
+<div id="mask" class="mask hidden">
+  <form class="modal" onsubmit="modalDone(event, true)">
+    <h4 id="mt">Delete rows</h4><p id="mp"></p>
+    <input id="mpw" type="password" placeholder="Admin password" autocomplete="off" required>
+    <div class="bt"><button type="button" onclick="modalDone(event, false)">Cancel</button><button type="submit" class="danger">Delete</button></div>
+  </form>
+</div>
+
+<!-- create table modal -->
+<div id="createMask" class="mask hidden">
+  <form class="modal wide" onsubmit="submitCreateTable(event)">
+    <h4>Create table</h4>
+    <p>Builds a <code>CREATE TABLE</code> statement and runs it via SQL (needs <code>admin_exec_sql</code> setup once).</p>
+    <label style="display:block;font-size:12px;color:var(--dim);margin-bottom:4px">Table name</label>
+    <input id="ctName" required pattern="[A-Za-z_][A-Za-z0-9_]*" placeholder="e.g. cleaner_reviews" autocomplete="off">
+    <div style="margin-top:12px;display:flex;align-items:center;justify-content:space-between">
+      <strong style="font-size:13px">Columns</strong>
+      <button type="button" class="tb" onclick="addColRow()"><i class="fa-solid fa-plus"></i> Add column</button>
+    </div>
+    <div class="cols" id="ctCols"></div>
+    <label class="chk" style="margin-top:8px"><input type="checkbox" id="ctRls" checked> Enable RLS (Row Level Security)</label>
+    <label class="chk"><input type="checkbox" id="ctPreviewOnly"> Preview SQL only (do not run)</label>
+    <div class="bt">
+      <button type="button" onclick="closeCreateTable()">Cancel</button>
+      <button type="submit" class="ok">Create table</button>
+    </div>
+  </form>
+</div>
+
+<!-- setup SQL modal -->
+<div id="setupMask" class="mask hidden">
+  <div class="modal wide">
+    <h4>One-time SQL setup</h4>
+    <p>Paste this into the <strong>Supabase Dashboard → SQL Editor</strong> and run once. It creates a password-protected function so this page can run SQL safely.</p>
+    <textarea id="setupSqlBox" readonly style="width:100%;height:220px;font-family:ui-monospace,monospace;font-size:11.5px;background:#121212;color:#e6edf3;border:1px solid var(--line);border-radius:8px;padding:10px"></textarea>
+    <div class="bt">
+      <button type="button" onclick="copySetupSql()">Copy SQL</button>
+      <button type="button" class="ok" onclick="$('setupMask').classList.add('hidden')">Done</button>
+    </div>
+  </div>
+</div>
+
+<div id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://ijpbugqhkbxgsirptdbh.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_IdRv3VZ_n0ACSQGgGi2RhQ_nyIHSv6E';
+const DEFAULT_TABLES = [
+  { n:'cleaners', pk:'id', del:true },
+  { n:'cleaner_profiles', pk:'cleaner_id', del:true },
+  { n:'cleaning_orders', pk:'id', del:true },
+  { n:'orders', pk:'id', del:false },
+  { n:'sellers', pk:'id', del:false }
+];
+let TABLES = DEFAULT_TABLES.slice();
+let sb = null; try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) {}
+let adminCode = '';
+const S = { tabs:[], active:null, cache:{}, sel:new Set(), q:'', sort:null, page:1, size:100, mode:'tables' };
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3800); }
+function setSync(t, c) { $('sync').textContent = t; $('dot').className = 'dot ' + (c || ''); }
+
+/* ---------- login ---------- */
+function doLogin(e) {
+  e.preventDefault();
+  if ($('em').value.trim() === 'admin@cleanme.lk' && $('pw').value === 'admin123') {
+    adminCode = $('pw').value; $('login').classList.add('hidden'); $('app').classList.remove('hidden');
+    renderSide(); openTable('cleaners'); refreshTableList();
+  } else $('lerr').textContent = 'Invalid admin credentials.';
+}
+function logout() { adminCode = ''; location.reload(); }
+
+/* ---------- mode ---------- */
+function setMode(m) {
+  S.mode = m;
+  $('modeTables').classList.toggle('on', m === 'tables');
+  $('modeSql').classList.toggle('on', m === 'sql');
+  $('tablesMode').classList.toggle('hidden', m !== 'tables');
+  $('sqlPanel').classList.toggle('hidden', m !== 'sql');
+  if (m === 'sql' && !$('sqlEditor').value.trim()) fillSqlExample('select');
+}
+
+/* ---------- tables list ---------- */
+const tdef = (n) => TABLES.find(t => t.n === n) || { n, pk:'id', del:true };
+function renderSide() {
+  const q = ($('tsearch').value || '').toLowerCase();
+  $('tl').innerHTML = TABLES.filter(t => t.n.includes(q)).map(t =>
+    `<button class="ti ${S.active === t.n ? 'on' : ''}" onclick="openTable('${t.n}');setMode('tables')"><i class="fa-solid fa-table-cells"></i>${t.n}${t.del ? '' : '<span class="tag">READ ONLY</span>'}</button>`).join('');
+}
+async function refreshTableList() {
+  // Try to discover public tables via admin_exec_sql; fall back to defaults
+  if (!sb || !adminCode) { renderSide(); return; }
+  try {
+    const { data, error } = await sb.rpc('admin_exec_sql', {
+      p_admin_code: adminCode,
+      p_sql: `select table_name from information_schema.tables where table_schema='public' and table_type='BASE TABLE' order by table_name`
+    });
+    if (error) throw error;
+    const names = Array.isArray(data) ? data.map(r => r.table_name || r.TABLE_NAME || Object.values(r)[0]).filter(Boolean)
+      : (data && data.rows ? data.rows.map(r => r.table_name || r[0]) : []);
+    if (names.length) {
+      const known = Object.fromEntries(DEFAULT_TABLES.map(t => [t.n, t]));
+      TABLES = names.map(n => known[n] || { n, pk: 'id', del: true });
+      toast('Loaded ' + TABLES.length + ' tables');
+    }
+  } catch (e) {
+    // keep defaults
+  }
+  renderSide();
+}
+function renderTabs() {
+  $('tabs').innerHTML = S.tabs.map(n => `<div class="tab ${S.active === n ? 'on' : ''}" onclick="openTable('${n}')"><i class="fa-solid fa-table-cells"></i>${n}<button class="x" onclick="closeTab(event,'${n}')"><i class="fa-solid fa-xmark"></i></button></div>`).join('');
+}
+function closeTab(e, n) {
+  e.stopPropagation(); S.tabs = S.tabs.filter(x => x !== n);
+  if (S.active === n) { S.active = S.tabs[S.tabs.length - 1] || null; resetView(); }
+  renderTabs(); renderSide(); renderGrid();
+}
+function resetView() { S.sel = new Set(); S.q = ''; S.sort = null; S.page = 1; $('filter').value = ''; }
+async function openTable(n) {
+  if (!S.tabs.includes(n)) S.tabs.push(n);
+  S.active = n; resetView(); renderTabs(); renderSide();
+  if (!S.cache[n]) await loadTable(n); else renderGrid();
+}
+async function reload() { if (S.active) { S.sel = new Set(); await loadTable(S.active); toast('Refreshed'); } }
+async function loadTable(n) {
+  if (!sb) { setSync('Offline', 'err'); return; }
+  setSync('Loading…');
+  const { data, error } = await sb.from(n).select('*').limit(5000);
+  if (error) { S.cache[n] = { rows:[], cols:[], err:error.message }; setSync('Error', 'err'); }
+  else {
+    const cols = []; data.forEach(r => Object.keys(r).forEach(k => { if (!cols.includes(k)) cols.push(k); }));
+    S.cache[n] = { rows:data, cols, err:'' }; setSync('Connected', 'ok');
+    const d = S.cache[n]; if (d.cols.includes('created_at')) S.sort = { col:'created_at', dir:-1 };
+  }
+  if (S.active === n) renderGrid();
+}
+
+/* ---------- grid ---------- */
+function typeOf(rows, c) {
+  const v = (rows.find(r => r[c] != null) || {})[c];
+  if (v == null) return 'text';
+  if (typeof v === 'boolean') return 'bool';
+  if (typeof v === 'number') return Number.isInteger(v) ? 'int8' : 'numeric';
+  if (Array.isArray(v)) return 'array';
+  if (typeof v === 'object') return 'jsonb';
+  if (/^\d{4}-\d\d-\d\dT/.test(v)) return 'timestamptz';
+  return 'text';
+}
+function cell(v) {
+  if (v == null) return '<span class="nul">NULL</span>';
+  if (typeof v === 'string' && /^data:image\//.test(v)) return `<img class="th" src="${esc(v)}" alt="">image`;
+  if (typeof v === 'object') v = JSON.stringify(v);
+  v = String(v);
+  return esc(v.length > 90 ? v.slice(0, 90) + '…' : v);
+}
+function view() {
+  const d = S.cache[S.active]; if (!d) return { rows:[], all:[] };
+  let rows = d.rows; const q = S.q.trim().toLowerCase();
+  if (q) rows = rows.filter(r => JSON.stringify(Object.values(r).map(v => typeof v === 'string' && v.startsWith('data:image') ? '' : v)).toLowerCase().includes(q));
+  if (S.sort) { const { col, dir } = S.sort;
+    rows = [...rows].sort((a, b) => { const x = a[col], y = b[col]; if (x == null) return 1; if (y == null) return -1; return (x > y ? 1 : x < y ? -1 : 0) * dir; }); }
+  return { all:rows, rows:rows.slice((S.page - 1) * S.size, S.page * S.size) };
+}
+function renderGrid() {
+  const g = $('grid'), t = tdef(S.active), d = S.cache[S.active];
+  if (!S.active) { g.innerHTML = '<div class="empty"><b>No table open</b>Pick a table from the left, or create one.</div>'; foot(0); return; }
+  if (!d) { g.innerHTML = '<div class="empty">Loading…</div>'; return; }
+  if (d.err) { g.innerHTML = `<div class="empty"><b>Cannot read this table</b>${esc(d.err)}</div>`; foot(0); return; }
+  if (!d.rows.length) { g.innerHTML = '<div class="empty"><b>This table is empty</b></div>'; foot(0); return; }
+  const v = view(), pk = t.pk;
+  $('sorttxt').textContent = S.sort ? `Sorted by ${S.sort.col}` : 'Sort';
+  const allOn = v.rows.length && v.rows.every(r => S.sel.has(String(r[pk])));
+  g.innerHTML = `<table><thead><tr>${t.del ? `<th class="ck"><input type="checkbox" ${allOn ? 'checked' : ''} onchange="selPage(this.checked)"></th>` : ''}` +
+    d.cols.map(c => `<th onclick="sortBy('${c}')">${esc(c)}<span class="ty">${typeOf(d.rows, c)}</span>${S.sort && S.sort.col === c ? (S.sort.dir > 0 ? ' ↑' : ' ↓') : ''}</th>`).join('') + '</tr></thead><tbody>' +
+    (v.rows.length ? v.rows.map(r => { const id = String(r[pk]);
+      return `<tr class="${S.sel.has(id) ? 'sel' : ''}">${t.del ? `<td class="ck"><input type="checkbox" ${S.sel.has(id) ? 'checked' : ''} onchange="selRow('${esc(id).replace(/'/g, '')}',this.checked)"></td>` : ''}` +
+        d.cols.map(c => `<td title="${typeof r[c] === 'string' && r[c].startsWith('data:') ? '' : esc(r[c] == null ? '' : typeof r[c] === 'object' ? JSON.stringify(r[c]) : r[c])}">${cell(r[c])}</td>`).join('') + '</tr>'; }).join('')
+      : `<tr><td colspan="${d.cols.length + 1}" style="padding:24px;color:var(--dim)">No matching rows</td></tr>`) + '</tbody></table>';
+  foot(v.all.length);
+  const n = S.sel.size; $('delbtn').classList.toggle('hidden', !n); $('deltxt').textContent = `Delete ${n} ${n === 1 ? 'row' : 'rows'}`;
+}
+function foot(total) {
+  const pages = Math.max(1, Math.ceil(total / S.size)); if (S.page > pages) S.page = pages;
+  $('pg').value = S.page; $('pof').textContent = 'of ' + pages; $('rc').textContent = `${total} ${total === 1 ? 'record' : 'records'}`;
+  $('prev').disabled = S.page <= 1; $('next').disabled = S.page >= pages;
+}
+function onFilter(v) { S.q = v; S.page = 1; renderGrid(); }
+function sortBy(c) { S.sort = S.sort && S.sort.col === c ? { col:c, dir:-S.sort.dir } : { col:c, dir:1 }; renderGrid(); }
+function clearSort() { S.sort = null; renderGrid(); }
+function goPage(d) { S.page += d; renderGrid(); }
+function setPage(v) { S.page = Math.max(1, parseInt(v) || 1); renderGrid(); }
+function setSize(v) { S.size = parseInt(v); S.page = 1; renderGrid(); }
+function selRow(id, on) { on ? S.sel.add(id) : S.sel.delete(id); renderGrid(); }
+function selPage(on) { const pk = tdef(S.active).pk; view().rows.forEach(r => on ? S.sel.add(String(r[pk])) : S.sel.delete(String(r[pk]))); renderGrid(); }
+
+/* ---------- delete ---------- */
+let mres = null;
+function askModal(title, msg) { return new Promise(res => { mres = res; $('mt').textContent = title; $('mp').textContent = msg; $('mpw').value = ''; $('mask').classList.remove('hidden'); setTimeout(() => $('mpw').focus(), 30); }); }
+function modalDone(e, ok) { e.preventDefault(); $('mask').classList.add('hidden'); const v = ok ? $('mpw').value : null; $('mpw').value = ''; if (mres) { mres(v); mres = null; } }
+async function askDelete() {
+  const t = tdef(S.active), ids = [...S.sel]; if (!ids.length) return;
+  const extra = t.n === 'cleaners' ? ' Their profile and login account will be deleted too.' : '';
+  const pw = await askModal(`Delete ${ids.length} ${ids.length === 1 ? 'row' : 'rows'}?`, `This will permanently delete the selected rows from "${t.n}".${extra} This cannot be undone. Enter the admin password to confirm.`);
+  if (pw === null) return;
+  if (pw !== adminCode) { toast('Wrong password.'); return; }
+  const { data, error } = await sb.rpc('admin_delete_rows', { p_admin_code: adminCode, p_table: t.n, p_ids: ids });
+  if (error) {
+    toast(/Could not find the function|PGRST202/i.test(error.message) ? 'Run admin-delete.sql in your database first.' :
+          /admin code/i.test(error.message) ? 'The admin password does not match the saved code.' : 'Delete failed: ' + error.message);
+    return;
+  }
+  S.sel = new Set(); delete S.cache.cleaner_profiles; if (t.n === 'cleaners') delete S.cache.cleaners;
+  await loadTable(t.n); toast(`Deleted ${data} ${data === 1 ? 'row' : 'rows'}.`);
+}
+
+/* ---------- SQL runner ---------- */
+const SETUP_SQL = `-- CleanMe: enable SQL from the Table Editor (run ONCE in Supabase → SQL Editor)
+create or replace function public.admin_exec_sql(p_admin_code text, p_sql text)
+returns jsonb
+language plpgsql
+security definer
+set search_path = public
+as $$
+declare
+  expected text := 'admin123'; -- same as admin login password
+  q text := trim(p_sql);
+  result jsonb;
+begin
+  if p_admin_code is distinct from expected then
+    raise exception 'Invalid admin code';
+  end if;
+  if q is null or length(q) = 0 then
+    raise exception 'Empty SQL';
+  end if;
+
+  -- SELECT / WITH → return rows as JSON
+  if lower(q) ~ '^(select|with)\\b' then
+    execute format(
+      'select coalesce(jsonb_agg(row_to_json(t)), ''[]''::jsonb) from (%s) as t',
+      rtrim(q, ';')
+    ) into result;
+    return jsonb_build_object('ok', true, 'rows', result);
+  end if;
+
+  -- DDL / DML (CREATE, ALTER, DROP, INSERT, UPDATE, DELETE, …)
+  execute q;
+  return jsonb_build_object('ok', true, 'message', 'Statement executed');
+end;
+$$;
+
+grant execute on function public.admin_exec_sql(text, text) to anon, authenticated;
+`;
+
+function showSetupSql() {
+  $('setupSqlBox').value = SETUP_SQL;
+  $('setupMask').classList.remove('hidden');
+}
+function copySetupSql() {
+  navigator.clipboard.writeText(SETUP_SQL).then(() => toast('Setup SQL copied'), () => toast('Copy failed — select text manually'));
+}
+function fillSqlExample(kind) {
+  const samples = {
+    select: 'SELECT id, name, status, area FROM cleaners ORDER BY created_at DESC LIMIT 50;',
+    create: `CREATE TABLE IF NOT EXISTS cleaner_reviews (
+  id text PRIMARY KEY,
+  cleaner_id text NOT NULL,
+  rating int NOT NULL CHECK (rating BETWEEN 1 AND 5),
+  comment text,
+  created_at timestamptz DEFAULT now()
+);`,
+    alter: 'ALTER TABLE cleaners ADD COLUMN IF NOT EXISTS notes text;'
+  };
+  $('sqlEditor').value = samples[kind] || samples.select;
+}
+async function runSql() {
+  const sql = ($('sqlEditor').value || '').trim();
+  if (!sql) { toast('Write some SQL first.'); return; }
+  if (!sb) { toast('Supabase offline'); return; }
+  $('sqlMeta').textContent = 'Running…';
+  $('sqlResult').innerHTML = '';
+  try {
+    const { data, error } = await sb.rpc('admin_exec_sql', { p_admin_code: adminCode, p_sql: sql });
+    if (error) {
+      const msg = error.message || String(error);
+      if (/Could not find the function|PGRST202/i.test(msg)) {
+        $('sqlMeta').textContent = 'admin_exec_sql missing — run setup SQL once';
+        $('sqlResult').innerHTML = `<div class="empty"><b>SQL function not installed</b>Click “admin_exec_sql setup” above, paste into Supabase SQL Editor, then try again.</div>`;
+        showSetupSql();
+        return;
+      }
+      throw error;
+    }
+    // data may be jsonb {ok, rows} or raw
+    let rows = null;
+    if (data && typeof data === 'object') {
+      if (Array.isArray(data.rows)) rows = data.rows;
+      else if (Array.isArray(data)) rows = data;
+      else if (data.rows && typeof data.rows === 'object') rows = data.rows;
+    }
+    if (Array.isArray(rows) && rows.length) {
+      const cols = Object.keys(rows[0]);
+      $('sqlResult').innerHTML = `<table><thead><tr>${cols.map(c => `<th>${esc(c)}</th>`).join('')}</tr></thead><tbody>` +
+        rows.map(r => `<tr>${cols.map(c => `<td>${cell(r[c])}</td>`).join('')}</tr>`).join('') + '</tbody></table>';
+      $('sqlMeta').textContent = rows.length + ' row(s) returned';
+    } else if (data && data.ok) {
+      $('sqlResult').innerHTML = `<div class="empty"><b>OK</b>${esc(data.message || 'Statement executed')}</div>`;
+      $('sqlMeta').textContent = 'Success';
+      await refreshTableList();
+    } else {
+      $('sqlResult').innerHTML = `<div class="empty"><b>Done</b><pre style="text-align:left;max-width:100%;overflow:auto">${esc(JSON.stringify(data, null, 2))}</pre></div>`;
+      $('sqlMeta').textContent = 'Finished';
+      await refreshTableList();
+    }
+    // If CREATE/DROP TABLE, refresh list
+    if (/^\\s*(create|drop|alter)\\s+table/i.test(sql)) {
+      delete S.cache[S.active];
+      await refreshTableList();
+    }
+  } catch (e) {
+    $('sqlMeta').textContent = 'Error';
+    $('sqlResult').innerHTML = `<div class="empty"><b>SQL error</b>${esc(e.message || e)}</div>`;
+  }
+}
+
+/* ---------- create table UI ---------- */
+const COL_TYPES = ['text','uuid','int','bigint','numeric','boolean','timestamptz','date','jsonb'];
+function openCreateTable() {
+  $('ctName').value = '';
+  $('ctCols').innerHTML = '';
+  addColRow('id', 'text', true, false);
+  addColRow('created_at', 'timestamptz', false, true);
+  $('ctRls').checked = true;
+  $('ctPreviewOnly').checked = false;
+  $('createMask').classList.remove('hidden');
+}
+function closeCreateTable() { $('createMask').classList.add('hidden'); }
+function addColRow(name='', type='text', pk=false, defNow=false) {
+  const row = document.createElement('div');
+  row.className = 'colrow';
+  row.innerHTML = `
+    <input placeholder="column name" value="${esc(name)}" class="cn">
+    <select class="ct">${COL_TYPES.map(t => `<option value="${t}" ${t===type?'selected':''}>${t}</option>`).join('')}</select>
+    <label class="chk"><input type="checkbox" class="pk" ${pk?'checked':''}> PK</label>
+    <label class="chk"><input type="checkbox" class="nn"> NOT NULL</label>
+    <button type="button" title="Remove" onclick="this.parentElement.remove()"><i class="fa-solid fa-xmark"></i></button>`;
+  if (defNow) row.querySelector('.ct').value = 'timestamptz';
+  $('ctCols').appendChild(row);
+}
+function buildCreateSql() {
+  const name = ($('ctName').value || '').trim();
+  if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(name)) throw new Error('Invalid table name');
+  const rows = [...$('ctCols').querySelectorAll('.colrow')];
+  if (!rows.length) throw new Error('Add at least one column');
+  const cols = [];
+  const pks = [];
+  rows.forEach(r => {
+    const cn = r.querySelector('.cn').value.trim();
+    const ct = r.querySelector('.ct').value;
+    const isPk = r.querySelector('.pk').checked;
+    const nn = r.querySelector('.nn').checked;
+    if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(cn)) throw new Error('Invalid column: ' + cn);
+    let def = '';
+    if (ct === 'timestamptz' && cn === 'created_at') def = ' DEFAULT now()';
+    if (ct === 'uuid' && isPk) def = ' DEFAULT gen_random_uuid()';
+    cols.push(`  ${cn} ${ct}${nn || isPk ? ' NOT NULL' : ''}${def}`);
+    if (isPk) pks.push(cn);
+  });
+  if (pks.length) cols.push(`  PRIMARY KEY (${pks.join(', ')})`);
+  let sql = `CREATE TABLE IF NOT EXISTS public.${name} (\n${cols.join(',\n')}\n);`;
+  if ($('ctRls').checked) {
+    sql += `\nALTER TABLE public.${name} ENABLE ROW LEVEL SECURITY;`;
+  }
+  return { name, sql };
+}
+async function submitCreateTable(e) {
+  e.preventDefault();
+  try {
+    const { name, sql } = buildCreateSql();
+    if ($('ctPreviewOnly').checked) {
+      setMode('sql');
+      $('sqlEditor').value = sql;
+      closeCreateTable();
+      toast('SQL preview loaded in SQL editor');
+      return;
+    }
+    $('sqlEditor').value = sql;
+    setMode('sql');
+    closeCreateTable();
+    await runSql();
+    // Try to open the new table
+    if (!TABLES.some(t => t.n === name)) TABLES.push({ n: name, pk: 'id', del: true });
+    renderSide();
+    openTable(name);
+    setMode('tables');
+  } catch (err) {
+    toast(err.message || String(err));
+  }
+}
+</script>
+</body>
+</html>

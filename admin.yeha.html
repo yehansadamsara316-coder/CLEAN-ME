@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>CleanMe Admin</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+:root{--bg:#161618;--side:#1c1c1e;--line:#2c2c2e;--text:#f2f2f7;--dim:#8e8e93;--blue:#0a84ff;--sel:#2c2c2e;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0;background:var(--bg);color:var(--text);font-family:Inter,system-ui,sans-serif;overflow:hidden}
+.hidden{display:none!important}
+
+/* ---------- login ---------- */
+#login{height:100%;display:flex;align-items:center;justify-content:center;padding:20px}
+.lbox{width:100%;max-width:360px;background:var(--side);border:1px solid var(--line);border-radius:16px;padding:26px}
+.lbox h1{margin:0 0 4px;font-size:26px;font-weight:800}.lbox h1 span{color:var(--blue)}
+.lbox p{margin:0 0 18px;color:var(--dim);font-size:13px}
+.lbox label{display:block;font-size:12px;color:var(--dim);margin:12px 0 4px}
+.lbox input{width:100%;padding:10px 12px;border-radius:9px;border:1px solid var(--line);background:#2c2c2e;color:var(--text);font-size:14px;outline:0}
+.lbox input:focus{border-color:var(--blue)}
+.lbox button{margin-top:18px;width:100%;padding:11px;border:0;border-radius:9px;background:var(--blue);color:#fff;font-weight:700;font-size:14px;cursor:pointer}
+#lerr{margin-top:10px;color:#ff453a;font-size:13px;min-height:18px}
+
+/* ---------- admin layout (full screen) ---------- */
+#app{height:100vh;height:100dvh;width:100vw;display:grid;grid-template-columns:260px 360px minmax(0,1fr)}
+.side{background:var(--side);border-right:1px solid var(--line);display:flex;flex-direction:column;overflow-y:auto}
+.brand{padding:16px;font-weight:800;font-size:22px;border-bottom:1px solid var(--line)}.brand span{color:var(--blue)}
+.nav{padding:10px 8px;flex:1}
+.item{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:9px 12px;border-radius:9px;font-size:14px;color:var(--text);background:none;border:0;cursor:pointer;font-family:inherit}
+.item i{width:18px;text-align:center;color:var(--blue)}
+.item:hover{background:rgba(255,255,255,.05)}.item.on{background:var(--sel)}
+.item .n{margin-left:auto;font-size:12px;color:var(--dim)}
+.item.sub{padding-left:28px}
+.foot{padding:12px 14px;border-top:1px solid var(--line);font-size:12px;color:var(--dim);display:flex;flex-direction:column;gap:6px}
+.foot button{background:none;border:0;color:var(--blue);cursor:pointer;font-size:12px;padding:0;text-align:left;font-family:inherit}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:#8e8e93;margin-right:6px}
+.dot.ok{background:#30d158}.dot.err{background:#ff453a}
+
+.list{border-right:1px solid var(--line);display:flex;flex-direction:column;min-width:0;min-height:0}
+.search{margin:10px;display:flex;align-items:center;gap:8px;background:#2c2c2e;border-radius:9px;padding:8px 12px;color:var(--dim);font-size:14px}
+.search input{flex:1;background:none;border:0;outline:0;color:var(--text);font-size:14px;min-width:0;font-family:inherit}
+.lhead{padding:4px 16px 8px}.lhead h2{margin:0;font-size:22px;font-weight:700}.lhead p{margin:0;font-size:12px;color:var(--dim)}
+.rows{flex:1;overflow-y:auto}
+.row{display:block;width:100%;text-align:left;padding:11px 16px;border:0;border-bottom:1px solid var(--line);background:none;color:var(--text);cursor:pointer;font-family:inherit}
+.row:hover{background:rgba(255,255,255,.04)}.row.on{background:var(--blue)}.row.on .d{color:rgba(255,255,255,.85)}
+.row .t{display:flex;justify-content:space-between;gap:8px;font-size:14px;font-weight:600}
+.row .d{font-size:12.5px;color:var(--dim);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.empty{height:100%;min-height:160px;display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:700;color:#2f2f33;text-align:center;padding:20px}
+
+.main{display:flex;flex-direction:column;min-width:0;min-height:0}
+.bar{display:flex;align-items:center;gap:10px;padding:12px 18px;border-bottom:1px solid var(--line);background:#1a1a1c;color:var(--dim);font-size:13px}
+.bar button{background:none;border:0;color:var(--blue);cursor:pointer;font-size:14px;font-family:inherit}
+.back{display:none}
+.detail{flex:1;overflow-y:auto;padding:22px}
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{background:var(--side);border:1px solid var(--line);border-radius:12px;padding:16px}
+.card .k{font-size:12px;color:var(--dim)}.card .v{font-size:24px;font-weight:700;margin-top:4px}.card .v.b{color:var(--blue)}
+.detail h3{margin:0 0 6px;font-size:24px;font-weight:700}
+.kv{margin-top:14px;border:1px solid var(--line);border-radius:12px;overflow:hidden;max-width:760px}
+.kv div{display:flex;justify-content:space-between;gap:12px;padding:11px 14px;border-bottom:1px solid var(--line);font-size:14px}
+.kv div:last-child{border-bottom:0}.kv span:first-child{color:var(--dim)}.kv span:last-child{text-align:right;word-break:break-word}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:11.5px;font-weight:700}
+.pill.g{background:rgba(48,209,88,.15);color:#30d158}.pill.y{background:rgba(255,214,10,.15);color:#ffd60a}
+.pill.r{background:rgba(255,69,58,.15);color:#ff453a}.pill.s{background:rgba(142,142,147,.2);color:#aeaeb2}.pill.b{background:rgba(10,132,255,.18);color:#64a8ff}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.btn{padding:9px 15px;border-radius:9px;font-size:13px;font-weight:700;border:0;cursor:pointer;color:#fff;font-family:inherit}
+.btn.g{background:#248a3d}.btn.r{background:#d70015}.btn.s{background:#3a3a3c}
+.sec{margin:22px 0 0;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--dim)}
+.sec+.kv{margin-top:8px}
+.cp{background:none;border:0;color:var(--blue);cursor:pointer;font-size:12px;margin-left:8px;font-family:inherit}
+#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%);background:#3a3a3c;color:#fff;padding:10px 16px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:opacity .2s;z-index:10;max-width:90vw}
+#toast.show{opacity:1}
+
+@media(max-width:1100px){#app{grid-template-columns:210px minmax(0,1fr)}.main{display:none}#app.open .list{display:none}#app.open .main{display:flex}.back{display:inline}}
+@media(max-width:700px){#app{grid-template-columns:1fr;grid-template-rows:auto minmax(0,1fr)}
+  .side{flex-direction:row;overflow-x:auto;overflow-y:hidden;border-right:0;border-bottom:1px solid var(--line)}
+  .brand,.foot{display:none}.nav{display:flex;gap:4px;padding:6px}.item{white-space:nowrap;width:auto}.item.sub{padding-left:12px}.item .n{display:none}
+  #app.open{grid-template-rows:minmax(0,1fr)}#app.open .side{display:none}}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <form class="lbox" onsubmit="doLogin(event)">
+    <h1>CleanMe <span>Admin</span></h1>
+    <p>Web Admin login</p>
+    <label for="em">Admin Email</label><input id="em" type="email" required autocomplete="off">
+    <label for="pw">Admin Passcode</label><input id="pw" type="password" required autocomplete="off">
+    <button type="submit">Login</button>
+    <div id="lerr"></div>
+  </form>
+</div>
+
+<div id="app" class="hidden">
+  <aside class="side">
+    <div class="brand">CleanMe <span>Admin</span></div>
+    <nav class="nav" id="nav"></nav>
+    <div class="foot">
+      <div><span class="dot" id="dot"></span><span id="sync">Connecting…</span></div>
+      <button type="button" onclick="loadData(true)"><i class="fa-solid fa-rotate"></i> Refresh</button>
+      <button type="button" onclick="logout()"><i class="fa-solid fa-right-from-bracket"></i> Logout</button>
+    </div>
+  </aside>
+  <section class="list">
+    <div class="search"><i class="fa-solid fa-magnifying-glass"></i><input id="q" placeholder="Search" oninput="onSearch(this.value)" autocomplete="off"></div>
+    <div class="lhead"><h2 id="title">Overview</h2><p id="count"></p></div>
+    <div class="rows" id="rows"></div>
+  </section>
+  <section class="main">
+    <div class="bar"><button type="button" class="back" onclick="goBack()"><i class="fa-solid fa-chevron-left"></i> Back</button><span id="bar">Overview</span></div>
+    <div class="detail" id="detail"></div>
+  </section>
+</div>
+<div id="toast"></div>
+
+<script>
+const SUPABASE_URL = 'https://ijpbugqhkbxgsirptdbh.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_IdRv3VZ_n0ACSQGgGi2RhQ_nyIHSv6E';
+const REG_FEE = 250, RATE = 0.20;
+const BANK = { bankName:'Commercial Bank of Ceylon', accountName:'CleanMe LK (Pvt) Ltd', accountNo:'8001234567', branch:'Colombo' };
+const bankLine = () => `${BANK.bankName} • ${BANK.accountName} • Acct ${BANK.accountNo} (${BANK.branch})`;
+
+let sb = null;
+try { sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY); } catch (e) { sb = null; }
+
+let cleaners = [], orders = [], profiles = {}, adminCode = '';
+const st = { folder:'overview', sel:null, q:'' };
+
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const clean = (v) => String(v ?? '').replace(/[<>"'`&\\]/g, '').trim();
+const rs = (n) => 'Rs. ' + (Number(n) || 0).toLocaleString();
+function toast(m) { const t = $('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3200); }
+function setSync(text, cls) { $('sync').textContent = text; $('dot').className = 'dot ' + (cls || ''); }
+
+/* ---------- login (same credentials as index.html) ---------- */
+function doLogin(e) {
+  e.preventDefault();
+  if ($('em').value.trim() === 'admin@cleanme.lk' && $('pw').value === 'admin123') {
+    adminCode = $('pw').value;   // the login password is used as the verification code
+    showApp();
+  } else $('lerr').textContent = 'Invalid Web Admin credentials.';
+}
+function logout() { adminCode = ''; location.reload(); }
+function showApp() { $('login').classList.add('hidden'); $('app').classList.remove('hidden'); loadData(); startRealtime(); }
+
+/* ---------- data ---------- */
+const normCleaner = (r) => ({
+  id: clean(r.id), name: clean(r.name), phone: clean(r.phone), nic: clean(r.nic), service: clean(r.service),
+  hourlyRate: Number(r.hourly_rate ?? 1500), area: clean(r.area), status: r.status === 'Busy' ? 'Busy' : 'Free',
+  bankName: clean(r.bank_name ?? 'Bank Account'), accountNo: clean(r.account_no ?? 'N/A'),
+  accountHolder: clean(r.account_holder ?? r.name), regFeePaid: Number(r.reg_fee_paid ?? REG_FEE),
+  createdAt: r.created_at || '', lat: r.lat, lng: r.lng
+});
+const normOrder = (r) => {
+  const total = Number(r.total_amount ?? 0);
+  const fee = Number(r.platform_fee_20 ?? Math.round(total * RATE));
+  return { id: clean(r.id), cleanerId: clean(r.cleaner_id), cleanerName: clean(r.cleaner_name), cleanerPhone: clean(r.cleaner_phone ?? ''),
+    customerName: clean(r.customer_name ?? 'Customer'), service: clean(r.service), hours: Number(r.hours ?? 1), customerArea: clean(r.customer_area),
+    paymentMethod: String(r.payment_method) === 'Card' ? 'Card' : 'Cash', total, platformFee: fee,
+    sellerPayout: Number(r.cleaner_payout_80 ?? (total - fee)), distanceKm: Number(r.distance_km ?? 0),
+    rating: Number(r.rating ?? 0), tip: Number(r.tip ?? 0), status: r.status === 'Completed' ? 'Completed' : 'Active' };
+};
+async function loadData(manual) {
+  if (!sb) { setSync('Offline', 'err'); toast('Supabase could not load. Check your internet.'); return; }
+  try {
+    const [c, o, p] = await Promise.all([
+      sb.from('cleaners').select('*').order('created_at', { ascending:false }),
+      sb.from('cleaning_orders').select('*').order('created_at', { ascending:false }),
+      sb.from('cleaner_profiles').select('*')
+    ]);
+    if (c.error) throw c.error; if (o.error) throw o.error;
+    cleaners = c.data.map(normCleaner); orders = o.data.map(normOrder);
+    profiles = {};
+    (p.data || []).forEach(r => { profiles[clean(r.cleaner_id)] = { certNo: clean(r.police_cert_no), station: clean(r.police_station),
+      issueDate: clean(r.police_issue_date), status: r.police_status === 'Cleared' ? 'Cleared' : r.police_status === 'Rejected' ? 'Rejected' : 'Pending', note: clean(r.police_note) }; });
+    setSync('Supabase Live', 'ok'); render();
+    if (manual) toast('Refreshed');
+  } catch (e) { console.error(e); setSync('Supabase Error', 'err'); toast('Could not load: ' + (e.message || e)); }
+}
+let rt = null, rtTimer = null;
+function startRealtime() {
+  if (!sb || rt) return;
+  const again = () => { clearTimeout(rtTimer); rtTimer = setTimeout(() => loadData(), 600); };
+  try { rt = sb.channel('cleanme-admin')
+    .on('postgres_changes', { event:'*', schema:'public', table:'cleaners' }, again)
+    .on('postgres_changes', { event:'*', schema:'public', table:'cleaning_orders' }, again)
+    .on('postgres_changes', { event:'*', schema:'public', table:'cleaner_profiles' }, again).subscribe(); } catch (e) {}
+}
+
+/* ---------- police ---------- */
+const prof = (id) => profiles[id] || { certNo:'', station:'', issueDate:'', status:'None', note:'' };
+function clearance(id) { const p = prof(id); if (p.status === 'Cleared') return 'Cleared'; if (p.status === 'Rejected') return 'Rejected'; return p.certNo ? 'Pending' : 'None'; }
+async function setPolice(id, status) {
+  if (!adminCode) { toast('Please log in again.'); return; }
+  let note = ''; if (status === 'Rejected') note = prompt('Reason for rejection (shown on the profile):') || '';
+  try {
+    const { data, error } = await sb.rpc('admin_set_police_status', { p_admin_code: adminCode, p_cleaner_id: id, p_status: status, p_note: note });
+    if (error) throw error;
+    if (!data) { toast('This cleaner has no profile record yet.'); return; }
+    await loadData(); toast('Police clearance set to ' + status + '.');
+  } catch (e) { toast(/admin code/i.test(e.message || '') ? 'The admin password does not match the code saved in Supabase.' : 'Could not update: ' + (e.message || e)); }
+}
+
+/* ---------- UI ---------- */
+function folders() {
+  const pc = (s) => cleaners.filter(c => clearance(c.id) === s).length;
+  return [
+    { id:'overview', icon:'fa-gauge-high', label:'Overview' },
+    { id:'registrations', icon:'fa-user-plus', label:'Registrations', n:cleaners.length },
+    { id:'orders', icon:'fa-inbox', label:'All Orders', n:orders.length },
+    { id:'cash', icon:'fa-money-bill-wave', label:'Cash Payments', n:orders.filter(o => o.paymentMethod === 'Cash').length, sub:1 },
+    { id:'card', icon:'fa-credit-card', label:'Card Payments', n:orders.filter(o => o.paymentMethod === 'Card').length, sub:1 },
+    { id:'cleaners', icon:'fa-user-group', label:'Cleaners', n:cleaners.length },
+    { id:'free', icon:'fa-circle-check', label:'Free', n:cleaners.filter(c => c.status === 'Free').length, sub:1 },
+    { id:'police', icon:'fa-shield-halved', label:'Police Clearance', n:cleaners.length },
+    { id:'pending', icon:'fa-hourglass-half', label:'Pending', n:pc('Pending'), sub:1 },
+    { id:'cleared', icon:'fa-shield-halved', label:'Cleared', n:pc('Cleared'), sub:1 },
+    { id:'rejected', icon:'fa-ban', label:'Rejected', n:pc('Rejected'), sub:1 }
+  ];
+}
+function items() {
+  const f = st.folder, q = st.q.trim().toLowerCase();
+  let kind = 'order', list = [];
+  if (f === 'overview') list = orders.slice(0, 30);
+  else if (f === 'orders') list = orders;
+  else if (f === 'cash') list = orders.filter(o => o.paymentMethod === 'Cash');
+  else if (f === 'card') list = orders.filter(o => o.paymentMethod === 'Card');
+  else {
+    kind = ['police','pending','cleared','rejected'].includes(f) ? 'police' : 'cleaner';
+    list = cleaners;
+    if (f === 'free') list = cleaners.filter(c => c.status === 'Free');
+    if (f === 'pending') list = cleaners.filter(c => clearance(c.id) === 'Pending');
+    if (f === 'cleared') list = cleaners.filter(c => clearance(c.id) === 'Cleared');
+    if (f === 'rejected') list = cleaners.filter(c => clearance(c.id) === 'Rejected');
+  }
+  if (q) list = list.filter(x => JSON.stringify(x).toLowerCase().includes(q));
+  return { kind, list };
+}
+const pill = (t, c) => `<span class="pill ${c}">${esc(t)}</span>`;
+const pBadge = (id) => { const s = clearance(id); return pill({Cleared:'Police Cleared',Pending:'Under review',Rejected:'Rejected',None:'Not verified'}[s], {Cleared:'g',Pending:'y',Rejected:'r',None:'s'}[s]); };
+const fdate = (v) => { const d = v ? new Date(v) : null; return d && !isNaN(d) ? d.toLocaleString() : '—'; };
+function copyText(t) { navigator.clipboard.writeText(t).then(() => toast('Copied'), () => toast('Could not copy')); }
+const sec = (t) => `<div class="sec">${t}</div>`;
+const kv = (rows) => `<div class="kv">${rows.map(r => `<div><span>${r[0]}</span><span>${r[1]}</span></div>`).join('')}</div>`;
+
+function selectFolder(id) { st.folder = id; st.sel = null; st.q = ''; $('q').value = ''; $('app').classList.remove('open'); render(); }
+function openItem(id) { st.sel = id; $('app').classList.add('open'); render(); }
+function goBack() { st.sel = null; $('app').classList.remove('open'); render(); }
+function onSearch(v) { st.q = v; renderList(); }
+
+function renderNav() {
+  $('nav').innerHTML = folders().map(f => `<button type="button" class="item ${f.sub ? 'sub' : ''} ${st.folder === f.id ? 'on' : ''}" onclick="selectFolder('${f.id}')"><i class="fa-solid ${f.icon}"></i>${f.label}${f.n != null ? `<span class="n">${f.n}</span>` : ''}</button>`).join('');
+}
+function renderList() {
+  const f = folders().find(x => x.id === st.folder);
+  $('title').textContent = f ? f.label : '';
+  const { kind, list } = items();
+  $('count').textContent = st.folder === 'overview' ? 'Latest orders' : `${list.length} ${list.length === 1 ? 'item' : 'items'}`;
+  if (!list.length) { $('rows').innerHTML = '<div class="empty">No items</div>'; return; }
+  $('rows').innerHTML = list.map(x => {
+    const on = st.sel === x.id ? 'on' : '';
+    if (kind === 'order') return `<button type="button" class="row ${on}" onclick="openItem('${esc(x.id)}')"><div class="t"><span>${esc(x.id)} • ${esc(x.cleanerName)}</span><span>${rs(x.total)}</span></div><div class="d">${esc(x.paymentMethod)} • ${esc(x.status)} • ${esc(x.service)} • ${esc(x.customerArea)}</div></button>`;
+    return `<button type="button" class="row ${on}" onclick="openItem('${esc(x.id)}')"><div class="t"><span>${esc(x.name)}</span><span>${esc(x.id)}</span></div><div class="d">${kind === 'police' ? esc(clearance(x.id)) + ' • ' : ''}${esc(x.service)} • ${esc(x.area)} • ${st.folder === 'registrations' ? fdate(x.createdAt) : esc(x.status)}</div></button>`;
+  }).join('');
+}
+function renderDetail() {
+  const el = $('detail'), id = st.sel;
+  const o = id && orders.find(x => x.id === id), c = id && !o && cleaners.find(x => x.id === id);
+  if (o) {
+    $('bar').textContent = 'Order ' + o.id;
+    el.innerHTML = `<h3>${esc(o.id)} ${pill(o.paymentMethod, o.paymentMethod === 'Cash' ? 'b' : 's')} ${pill(o.status, o.status === 'Completed' ? 'g' : 'y')}</h3>
+      <div style="color:#8e8e93;font-size:13px">${esc(o.service)} • ${esc(o.hours)} hr</div>` +
+      kv([['Cleaner', `${esc(o.cleanerName)} (${esc(o.cleanerId)})`], ['Cleaner phone', esc(o.cleanerPhone || '—')], ['Customer', esc(o.customerName)],
+        ['Customer area', esc(o.customerArea)], ['Distance', esc(o.distanceKm) + ' km'], ['Total', rs(o.total)],
+        ['Platform fee (20%)', rs(o.platformFee)], ['Cleaner payout (80%)', rs(o.sellerPayout)], ['Rating / tip', `${o.rating ? o.rating + '/5' : '—'} • ${rs(o.tip)}`]]) +
+      (o.paymentMethod === 'Cash' ? `<p style="margin-top:14px;font-size:13px;color:#8e8e93">20% commission must be deposited to: <strong style="color:#64a8ff">${esc(bankLine())}</strong></p>` : '');
+    return;
+  }
+  if (c) {
+    const p = prof(c.id); $('bar').textContent = c.name;
+    const mine = orders.filter(x => x.cleanerId === c.id), done = mine.filter(x => x.status === 'Completed');
+    const rated = done.filter(x => x.rating > 0);
+    const avg = rated.length ? (rated.reduce((t, x) => t + x.rating, 0) / rated.length).toFixed(1) + ' / 5' : '—';
+    el.innerHTML = `<h3>${esc(c.name)} <span style="font-family:monospace;color:#64a8ff;font-size:16px">${esc(c.id)}</span></h3>
+      <div>${pill(c.status, c.status === 'Free' ? 'g' : 's')} ${pBadge(c.id)} ${pill('Reg fee ' + rs(c.regFeePaid), 'b')}</div>` +
+      sec('Personal details') + kv([['Full name', esc(c.name)], ['Cleaner ID', `<span style="font-family:monospace">${esc(c.id)}</span>`], ['Phone', esc(c.phone)], ['NIC', esc(c.nic)]]) +
+      sec('Work details') + kv([['Service', esc(c.service)], ['Area', esc(c.area)], ['Hourly rate', rs(c.hourlyRate)], ['Status', esc(c.status)],
+        ['Map location', c.lat != null && c.lng != null ? `${Number(c.lat).toFixed(5)}, ${Number(c.lng).toFixed(5)}` : '—']]) +
+      sec('Bank / payout details') + kv([['Bank', esc(c.bankName)],
+        ['Account number', `<span style="font-family:monospace">${esc(c.accountNo)}</span><button class="cp" onclick="copyText('${esc(c.accountNo)}')">Copy</button>`],
+        ['Account holder', esc(c.accountHolder)]]) +
+      sec('Registration') + kv([['Registered on', fdate(c.createdAt)], ['Registration fee paid', rs(c.regFeePaid)]]) +
+      sec('Police clearance') + kv([['Status', pBadge(c.id)], ['Report no.', esc(p.certNo || '—')], ['Police station', esc(p.station || '—')], ['Issue date', esc(p.issueDate || '—')], ['Note', esc(p.note || '—')]]) +
+      sec('Activity') + kv([['Total orders', mine.length], ['Completed', done.length], ['Earnings (80%)', rs(done.reduce((t, x) => t + x.sellerPayout, 0))],
+        ['Platform fee (20%)', rs(done.reduce((t, x) => t + x.platformFee, 0))], ['Average rating', avg]]) +
+      `<div class="btns"><button class="btn g" onclick="setPolice('${esc(c.id)}','Cleared')">Approve police</button>
+        <button class="btn r" onclick="setPolice('${esc(c.id)}','Rejected')">Reject</button>
+        <button class="btn s" onclick="setPolice('${esc(c.id)}','Pending')">Reset</button></div>`;
+    return;
+  }
+  $('bar').textContent = st.folder === 'overview' ? 'Overview' : 'Details';
+  if (st.folder !== 'overview') { el.innerHTML = '<div class="empty">No item selected</div>'; return; }
+  const done = orders.filter(x => x.status === 'Completed'), cash = orders.filter(x => x.paymentMethod === 'Cash');
+  const card = (k, v, b) => `<div class="card"><div class="k">${k}</div><div class="v ${b ? 'b' : ''}">${v}</div></div>`;
+  el.innerHTML = `<div class="cards">${card('Registered cleaners', cleaners.length)}${card('Rs. 250 reg fees', rs(cleaners.length * REG_FEE), 1)}
+    ${card('20% order commission', rs(done.reduce((s, x) => s + x.platformFee, 0)), 1)}${card('Cash orders total', rs(cash.reduce((s, x) => s + x.total, 0)))}
+    ${card('Cash 20% commission', rs(cash.filter(x => x.status === 'Completed').reduce((s, x) => s + x.platformFee, 0)), 1)}</div>
+    <p style="margin-top:18px;font-size:13px;color:#8e8e93">Cash commission bank: <strong style="color:#64a8ff">${esc(bankLine())}</strong></p>`;
+}
+function render() { renderNav(); renderList(); renderDetail(); }
+
+</script>
+</body>
+</html>
