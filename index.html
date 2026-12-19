@@ -1008,6 +1008,9 @@ footer { border-top: 3px solid #f5c451 !important; }
   <!-- ===================================================================== -->
   <div id="view-home" class="flex-1">
     <section class="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-9">
+      <!-- FEATURED TOP ACHIEVER CLEANER AD BANNER (Auto-shows when a cleaner completes all 8 achievements) -->
+      <div id="featuredCleanerAdWrap" class="hidden mb-6"></div>
+
       <div class="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
         <div>
           <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-brand-light text-brand border border-blue-200 text-xs font-bold mb-2">
@@ -3904,10 +3907,24 @@ footer { border-top: 3px solid #f5c451 !important; }
           </div>
 
           <div class="gta-panel p-5">
-            <div class="gta-head font-bold text-lg mb-3">Achievements</div>
-            <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
-              ${cleanerAchievements(c.id).map(a => `<div class="gta-ach ${a.on ? '' : 'off'}"><i class="fa-solid ${a.icon}"></i><div class="text-[10px] font-semibold mt-1.5 text-slate-300">${a.name}</div></div>`).join('')}
-            </div>
+            ${(() => {
+              const achs = cleanerAchievements(c.id);
+              const doneCount = achs.filter(a => a.on).length;
+              const unlocked = doneCount === achs.length;
+              return `
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <div class="gta-head font-bold text-lg">Achievements</div>
+                  <div class="text-[11px] font-bold px-2.5 py-1 rounded-full ${unlocked ? 'bg-amber-400 text-slate-950' : 'bg-white/10 text-amber-300 border border-white/10'}">
+                    ${unlocked
+                      ? '<i class="fa-solid fa-crown mr-1"></i>8/8 Complete • Featured Ad LIVE on Home Page!'
+                      : `<i class="fa-solid fa-bullhorn mr-1"></i>${doneCount}/8 Done • Complete all 8 for Home Page Ad`}
+                  </div>
+                </div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2.5">
+                  ${achs.map(a => `<div class="gta-ach ${a.on ? '' : 'off'}"><i class="fa-solid ${a.icon}"></i><div class="text-[10px] font-semibold mt-1.5 text-slate-300">${a.name}</div></div>`).join('')}
+                </div>
+              `;
+            })()}
           </div>
 
           ${mine ? renderProfileEditor(c, p) : ''}
@@ -4612,6 +4629,7 @@ footer { border-top: 3px solid #f5c451 !important; }
       renderSriLankaMap();
       renderSelectedFreeCleanerPanels();
       renderProfilePanel();
+      if (typeof renderFeaturedCleanerBanner === 'function') renderFeaturedCleanerBanner();
       renderFreeCleanersDirectory();
       renderRegisteredPreview();
       renderOrdersList();
@@ -6246,6 +6264,366 @@ footer { border-top: 3px solid #f5c451 !important; }
     .sl-map-pin { font-size: 10px !important; padding: 4px 8px !important; max-width: 150px; }
   }
 </style>
+
+<!-- ===================== FEATURED CLEANER AD BANNER (8/8 ACHIEVEMENTS) ===================== -->
+<style id="cleanme-featured-ad-styles">
+  #featuredCleanerAdWrap { width: 100%; max-width: 100%; }
+  .cm-ad-banner {
+    position: relative;
+    overflow: hidden;
+    width: 100%;
+    max-width: 100%;
+    border-radius: 22px;
+    border: 1.5px solid rgba(245, 196, 81, 0.55);
+    background:
+      radial-gradient(circle at 82% 28%, rgba(245, 196, 81, 0.24), transparent 46%),
+      radial-gradient(circle at 14% 18%, rgba(20, 83, 45, 0.14), transparent 42%),
+      linear-gradient(125deg, #f8fafc 0%, #eef4ff 48%, #fffaf0 100%);
+    box-shadow: 0 14px 36px rgba(15, 23, 42, 0.11);
+    touch-action: pan-y;
+  }
+  .cm-ad-sparkle {
+    position: absolute;
+    pointer-events: none;
+    color: #2563EB;
+    opacity: 0.45;
+    animation: cmAdTwinkle 2.8s ease-in-out infinite;
+  }
+  .cm-ad-sparkle.gold { color: #d97706; opacity: 0.55; }
+  .cm-ad-sparkle.pine { color: #14532d; opacity: 0.35; }
+  @keyframes cmAdTwinkle {
+    0%, 100% { transform: scale(1) rotate(0deg); opacity: 0.4; }
+    50% { transform: scale(1.22) rotate(12deg); opacity: 0.85; }
+  }
+  .cm-ad-arrow {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 6;
+    width: 34px;
+    height: 34px;
+    border-radius: 9999px;
+    background: rgba(255, 255, 255, 0.92);
+    color: #0f172a;
+    border: 1px solid rgba(15, 23, 42, 0.12);
+    box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+  }
+  .cm-ad-arrow:hover {
+    background: #14532d;
+    color: #ffffff;
+    border-color: #14532d;
+  }
+  .cm-ad-arrow.left { left: 10px; }
+  .cm-ad-arrow.right { right: 10px; }
+  .cm-ad-brand-pill {
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    background: #0f172a;
+    color: #fff;
+    padding: 4px 10px;
+    border-radius: 6px;
+    font-family: 'Oswald', 'Inter', sans-serif;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    font-weight: 700;
+    font-size: clamp(11px, 2.6vw, 13px);
+  }
+  .cm-ad-brand-pill span { color: #38bdf8; }
+  .cm-ad-title {
+    font-size: clamp(1.3rem, 3.8vw, 2.25rem);
+    line-height: 1.15;
+    word-break: break-word;
+  }
+  .cm-ad-service {
+    font-size: clamp(1rem, 2.6vw, 1.5rem);
+  }
+  .cm-ad-portrait {
+    width: clamp(98px, 22vw, 150px);
+    height: clamp(98px, 22vw, 150px);
+    border-radius: clamp(18px, 4vw, 26px);
+    border: 4px solid #ffffff;
+    box-shadow: 0 14px 30px rgba(15, 23, 42, 0.22), 0 0 0 2px rgba(245, 196, 81, 0.72);
+    background: linear-gradient(135deg, #14532d 0%, #1d4ed8 100%);
+    color: #fff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Oswald', 'Inter', sans-serif;
+    font-size: clamp(36px, 9vw, 56px);
+    font-weight: 700;
+    overflow: hidden;
+  }
+  .cm-ad-portrait img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+  .cm-ad-slide {
+    transition: opacity 0.35s ease, transform 0.35s ease;
+  }
+  .cm-ad-dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 9999px;
+    background: rgba(15, 23, 42, 0.2);
+    cursor: pointer;
+    transition: all 0.25s ease;
+    border: 0;
+    padding: 0;
+  }
+  .cm-ad-dot.active {
+    width: 22px;
+    background: #14532d;
+  }
+  .cm-ad-ach-mini {
+    width: 26px;
+    height: 26px;
+    border-radius: 8px;
+    background: #0f172a;
+    color: #f5c451;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    box-shadow: 0 3px 8px rgba(15, 23, 42, 0.18);
+  }
+  @media (min-width: 768px) and (max-width: 1023px) {
+    .cm-ad-portrait { width: 128px; height: 128px; font-size: 46px; }
+  }
+  @media (max-width: 639px) {
+    .cm-ad-banner { border-radius: 18px; }
+    .cm-ad-arrow { width: 28px; height: 28px; top: 38%; }
+    .cm-ad-arrow.left { left: 6px; }
+    .cm-ad-arrow.right { right: 6px; }
+    .cm-ad-ach-mini { width: 22px; height: 22px; font-size: 10px; border-radius: 6px; }
+    .cm-ad-sparkle.hide-sm { display: none; }
+  }
+  @media (max-width: 380px) {
+    .cm-ad-ach-mini { width: 20px; height: 20px; font-size: 9px; }
+  }
+</style>
+
+<script>
+(() => {
+  let adIndex = 0;
+  let adTimer = null;
+  let adPaused = false;
+  let lastAdKey = '';
+  let touchStartX = null;
+
+  function getFeaturedEliteCleaners() {
+    if (typeof cleaners === 'undefined' || !Array.isArray(cleaners)) return [];
+    if (typeof cleanerAchievements !== 'function') return [];
+    return cleaners.filter(c => {
+      const list = cleanerAchievements(c.id);
+      return Array.isArray(list) && list.length > 0 && list.every(a => a.on);
+    });
+  }
+
+  function startAutoSlide(count) {
+    if (adTimer) { clearInterval(adTimer); adTimer = null; }
+    if (count <= 1) return;
+    adTimer = setInterval(() => {
+      if (adPaused) return;
+      const featured = getFeaturedEliteCleaners();
+      if (featured.length <= 1) return;
+      adIndex = (adIndex + 1) % featured.length;
+      renderFeaturedCleanerBanner(true);
+    }, 6000);
+  }
+
+  window.featuredAdStep = function (delta) {
+    const featured = getFeaturedEliteCleaners();
+    if (!featured.length) return;
+    adIndex = (adIndex + delta + featured.length) % featured.length;
+    renderFeaturedCleanerBanner(true);
+  };
+
+  window.featuredAdGoTo = function (idx) {
+    const featured = getFeaturedEliteCleaners();
+    if (!featured.length) return;
+    adIndex = Math.max(0, Math.min(featured.length - 1, idx));
+    renderFeaturedCleanerBanner(true);
+  };
+
+  window.featuredAdBookCleaner = function (cleanerId) {
+    const free = typeof getFreeCleaners === 'function' ? getFreeCleaners().find(x => x.id === cleanerId) : null;
+    if (free && typeof selectFreeCleaner === 'function') {
+      selectFreeCleaner(cleanerId);
+      document.getElementById('placeOrderBtn')?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      if (typeof showAlert === 'function') {
+        showAlert(`${free.name} selected! Confirm your order below.`, 'success');
+      }
+    } else if (typeof openCleanerProfile === 'function') {
+      openCleanerProfile(cleanerId);
+    }
+  };
+
+  window.__cmAdTouchStart = function (e) {
+    if (e.touches && e.touches.length === 1) {
+      touchStartX = e.touches[0].clientX;
+      adPaused = true;
+    }
+  };
+
+  window.__cmAdTouchEnd = function (e) {
+    adPaused = false;
+    if (touchStartX === null || !e.changedTouches || !e.changedTouches.length) {
+      touchStartX = null;
+      return;
+    }
+    const dx = e.changedTouches[0].clientX - touchStartX;
+    touchStartX = null;
+    if (Math.abs(dx) > 45) {
+      window.featuredAdStep(dx < 0 ? 1 : -1);
+    }
+  };
+
+  window.renderFeaturedCleanerBanner = function (forceRender = false) {
+    const wrap = document.getElementById('featuredCleanerAdWrap');
+    if (!wrap) return;
+
+    const featured = getFeaturedEliteCleaners();
+    if (!featured.length) {
+      wrap.classList.add('hidden');
+      wrap.innerHTML = '';
+      lastAdKey = '';
+      if (adTimer) { clearInterval(adTimer); adTimer = null; }
+      return;
+    }
+
+    if (adIndex >= featured.length) adIndex = 0;
+    const c = featured[adIndex];
+    const p = typeof getProfile === 'function' ? getProfile(c.id) : { avatar: '', bio: '' };
+    const r = typeof cleanerRankInfo === 'function' ? cleanerRankInfo(c.id) : { rank: 1, title: 'Elite Cleaner', st: { jobs: 0, km: 0, hours: 0, rating: 0, ratingCount: 0 } };
+    const st = r.st || { jobs: 0, km: 0, hours: 0, rating: 0, ratingCount: 0 };
+    const achs = cleanerAchievements(c.id);
+    const isFree = c.status === 'Free' && typeof clearanceState === 'function' && clearanceState(c.id) === 'Cleared';
+
+    const stateKey = featured.map(x => x.id).join(',') + '|' + adIndex + '|' + c.status + '|' + st.jobs + '|' + st.ratingCount + '|' + (p.avatar ? '1' : '0');
+    if (!forceRender && stateKey === lastAdKey && !wrap.classList.contains('hidden')) return;
+    lastAdKey = stateKey;
+
+    const safeName = safeText(c.name);
+    const safeService = safeText(c.service);
+    const safeArea = safeText(c.area);
+    const safeId = safeText(c.id);
+    const safeTitle = safeText(r.title || 'Elite Cleaner');
+    const safeBio = p.bio ? safeText(p.bio) : `Trusted, police-cleared ${safeService.toLowerCase()} specialist with all 8 CleanMe achievements completed.`;
+    const initial = (safeName || '?').charAt(0).toUpperCase();
+    const avatarHtml = p.avatar
+      ? `<img src="${p.avatar}" alt="${safeName}" />`
+      : `<span>${initial}</span>`;
+    const ratingStr = st.ratingCount ? `${st.rating.toFixed(1)} (${st.ratingCount})` : 'Top Rated';
+    const hasArrows = featured.length > 1;
+    const padCls = hasArrows ? 'px-9 sm:px-14 py-5 sm:py-7' : 'px-4 sm:px-8 lg:px-10 py-5 sm:py-7';
+
+    wrap.classList.remove('hidden');
+    wrap.innerHTML = `
+      <div class="cm-ad-banner ${padCls}"
+           onmouseenter="window.__cmAdPause(true)"
+           onmouseleave="window.__cmAdPause(false)"
+           ontouchstart="window.__cmAdTouchStart(event)"
+           ontouchend="window.__cmAdTouchEnd(event)">
+        <!-- Decorative sparkles & festive accents -->
+        <span class="cm-ad-sparkle gold text-base sm:text-lg" style="top:12px;left:14%">✦</span>
+        <span class="cm-ad-sparkle hide-sm text-sm sm:text-base" style="top:22px;left:46%">✦</span>
+        <span class="cm-ad-sparkle pine hide-sm text-xl sm:text-2xl" style="bottom:14px;left:38%">❄</span>
+        <span class="cm-ad-sparkle gold text-base sm:text-lg" style="top:14px;right:12%">✦</span>
+        <span class="cm-ad-sparkle hide-sm text-sm" style="bottom:18px;right:24%">✦</span>
+
+        ${hasArrows ? `
+          <button type="button" class="cm-ad-arrow left" onclick="featuredAdStep(-1)" aria-label="Previous featured cleaner">
+            <i class="fa-solid fa-chevron-left text-[11px] sm:text-xs"></i>
+          </button>
+          <button type="button" class="cm-ad-arrow right" onclick="featuredAdStep(1)" aria-label="Next featured cleaner">
+            <i class="fa-solid fa-chevron-right text-[11px] sm:text-xs"></i>
+          </button>
+        ` : ''}
+
+        <div class="cm-ad-slide relative z-[2] flex flex-col-reverse md:flex-row items-center justify-between gap-4 sm:gap-6 md:gap-8">
+          <!-- Left on desktop / bottom on mobile: Promo Headline & CTA -->
+          <div class="flex-1 w-full min-w-0 text-center md:text-left space-y-2.5">
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-1.5 sm:gap-2">
+              <span class="cm-ad-brand-pill">CLEAN<span>ME</span>.LK</span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-amber-400/95 text-slate-950 text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider shadow-sm">
+                <i class="fa-solid fa-crown"></i> Featured Ad
+              </span>
+              <span class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10px] sm:text-[11px] font-extrabold ${isFree ? 'bg-emerald-600 text-white' : 'bg-slate-800 text-white'}">
+                <i class="fa-solid ${isFree ? 'fa-circle-check' : 'fa-clock'}"></i> ${isFree ? 'Available Now' : 'Busy'}
+              </span>
+            </div>
+
+            <div class="min-w-0">
+              <div class="text-[11px] sm:text-xs font-bold uppercase tracking-[0.14em] text-slate-600">
+                ${safeTitle} • All 8 Tasks Completed!
+              </div>
+              <h2 class="cm-ad-title font-extrabold text-slate-900 mt-0.5">
+                <span class="text-brand">${safeName}</span>
+                <span class="cm-ad-service text-slate-900 font-bold block sm:inline"> ${safeService}</span>
+              </h2>
+              <div class="h-1 w-24 sm:w-36 rounded-full mx-auto md:mx-0 mt-1.5" style="background:linear-gradient(90deg,#14532d,#2563EB,#f5c451)"></div>
+            </div>
+
+            <p class="text-xs sm:text-sm text-slate-700 font-medium max-w-xl mx-auto md:mx-0">
+              ${safeBio}
+            </p>
+
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-1.5 sm:gap-2 text-[10.5px] sm:text-xs font-bold text-slate-800">
+              <span class="px-2 sm:px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200"><i class="fa-solid fa-location-dot text-brand mr-1"></i>${safeArea}</span>
+              <span class="px-2 sm:px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200"><i class="fa-solid fa-star text-amber-500 mr-1"></i>${ratingStr}</span>
+              <span class="px-2 sm:px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200"><i class="fa-solid fa-briefcase text-brand mr-1"></i>${st.jobs} Jobs</span>
+              <span class="px-2 sm:px-2.5 py-1 rounded-lg bg-white/90 border border-slate-200"><i class="fa-solid fa-shield-halved text-emerald-600 mr-1"></i>Police Cleared</span>
+            </div>
+
+            <div class="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center justify-center md:justify-start gap-2 pt-1">
+              <button type="button" onclick="featuredAdBookCleaner('${safeId}')" class="w-full sm:w-auto justify-center px-4 sm:px-5 py-2.5 rounded-xl bg-brand hover:bg-brand-dark text-white text-xs sm:text-sm font-extrabold shadow-md transition inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-bolt"></i> ${isFree ? 'Book Now' : 'View Availability'}
+              </button>
+              <button type="button" onclick="openCleanerProfile('${safeId}')" class="w-full sm:w-auto justify-center px-4 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs sm:text-sm font-bold shadow-sm transition inline-flex items-center gap-1.5">
+                <i class="fa-solid fa-id-card"></i> View Profile
+              </button>
+            </div>
+          </div>
+
+          <!-- Right on desktop / top on mobile: Portrait & 8/8 Achievement Strip -->
+          <div class="flex flex-col items-center gap-2.5 shrink-0 max-w-full">
+            <div class="relative mt-1">
+              <div class="cm-ad-portrait">${avatarHtml}</div>
+              <span class="absolute -top-2 -right-2 px-2 py-0.5 sm:px-2.5 sm:py-1 rounded-full bg-amber-400 text-slate-950 text-[10px] sm:text-[11px] font-extrabold shadow-md border-2 border-white whitespace-nowrap">
+                RANK ${r.rank}
+              </span>
+              <span class="absolute -bottom-2.5 left-1/2 -translate-x-1/2 whitespace-nowrap px-2 sm:px-2.5 py-0.5 rounded-full bg-emerald-600 text-white text-[9.5px] sm:text-[10px] font-extrabold shadow border-2 border-white">
+                <i class="fa-solid fa-award mr-1"></i>8 / 8 TASKS
+              </span>
+            </div>
+            <div class="flex flex-wrap items-center justify-center gap-1 pt-2 max-w-[230px] sm:max-w-none" title="All 8 achievements unlocked">
+              ${achs.map(a => `<span class="cm-ad-ach-mini" title="${safeText(a.name)}"><i class="fa-solid ${a.icon}"></i></span>`).join('')}
+            </div>
+          </div>
+        </div>
+
+        ${hasArrows ? `
+          <div class="relative z-[3] flex items-center justify-center gap-1.5 mt-4">
+            ${featured.map((_, idx) => `<button type="button" class="cm-ad-dot ${idx === adIndex ? 'active' : ''}" onclick="featuredAdGoTo(${idx})" aria-label="Show featured cleaner ${idx + 1}"></button>`).join('')}
+          </div>
+        ` : ''}
+      </div>
+    `;
+
+    startAutoSlide(featured.length);
+  };
+
+  window.__cmAdPause = function (v) { adPaused = Boolean(v); };
+  window.addEventListener('load', () => setTimeout(() => renderFeaturedCleanerBanner(true), 400));
+})();
+</script>
 
 </body>
 </html>
